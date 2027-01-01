@@ -10,6 +10,7 @@ from pathlib import Path
 
 import bpy
 
+sys.dont_write_bytecode = True  # Blender does not look at the variable for this, and the script is in the repo.
 options = json.loads(sys.argv[sys.argv.index("--") + 1])
 found = importlib.util.spec_from_file_location("run_in_blender", options["script"])
 script = importlib.util.module_from_spec(found)
