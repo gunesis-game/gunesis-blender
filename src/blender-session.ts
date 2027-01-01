@@ -100,7 +100,7 @@ export class BlenderSession {
     const addOns = [...new Set((await this.#tree.list(scripts)).filter((path) => path.includes('/')).map((path) => path.split('/')[0]!))];
     await this.#files.thin(this.#copies(place));
     await this.#opened(place).write({ file: file ?? '', began });
-    const options = JSON.stringify({ files: place.files, copies: this.#copies(place), addOns, new: file === undefined });
+    const options = JSON.stringify({ files: place.files, copies: this.#copies(place), addOns, new: file === undefined, tab: 'Gunesis' });
     this.#problem = undefined;
     this.#addresses = [];
     this.#file = file ?? '';

@@ -15,6 +15,7 @@ import { ProgramStarter } from '../config/gunesis/program-starter.ts';
 import { startTestRoot } from '../node_modules/.pnpm-config/@gunesis-game/pnpm-plugin-gunesis-infra/pnpmfile.mjs';
 import { BlendFiles } from '../src/blend-files.ts';
 import { BlenderSession } from '../src/blender-session.ts';
+import { ContentGiver } from '../src/content-giver.ts';
 
 /** Stands for Blender with its script: it has the same options, and says the same things. */
 const standIn = `
@@ -162,7 +163,7 @@ test('the script works in Blender', { timeout: 120_000 }, async (t) => {
     'user/scripts/addons/helper/__init__.py': 'bl_info = {"name": "helper", "blender": (5, 0, 0), "category": "Test"}\ndef register(): print("the add-on is on")\ndef unregister(): pass\n',
     'try.py': await readFile(join(import.meta.dirname, 'try_in_blender.py'), 'utf8'), 'files/untitled-1.blend': '',
   });
-  const options = JSON.stringify({ script: join(import.meta.dirname, '../src/run_in_blender.py'), files: join(dir, 'files'), copies: join(dir, 'copies'), addOns: ['helper', 'missing'], new: true });
+  const options = JSON.stringify({ script: join(import.meta.dirname, '../src/run_in_blender.py'), files: join(dir, 'files'), copies: join(dir, 'copies'), addOns: ['helper', 'missing'], new: true, tab: 'Helper' });
   const running = promisify(execFile)(blender, ['--background', '--python-exit-code', '1', '--python', join(dir, 'try.py'), '--', options], { env: { SYSTEMROOT: process.env.SYSTEMROOT!, TEMP: dir, TMP: dir, BLENDER_USER_RESOURCES: join(dir, 'user'), PYTHONDONTWRITEBYTECODE: '1' } });
   const { stdout } = await running.catch((error) => { throw new Error(`${error.stdout}\n${error.stderr}`); });
   assert.match(stdout, /the add-on is on/);
@@ -176,4 +177,47 @@ test('the script works in Blender', { timeout: 120_000 }, async (t) => {
   assert.ok(news.some(({ restart }) => restart?.toLowerCase() === files.toLowerCase()));
   const { copy } = news.find((one) => one.copy !== undefined);
   assert.ok(existsSync(join(dir, 'copies', copy)));
+});
+
+test('small files that were exported are given by themselves, and large ones when somebody wants them', async (t) => {
+  const dir = await folder(t), log: string[] = [], given: string[][] = [];
+  let open = false, failing = false;
+  const place = {
+    files: join(dir, 'files'), workspace: join(dir, 'kept'), log: (text: string) => log.push(text),
+    give: async (files: { path: string; hash: string }[]) => { if (failing) throw new Error('no connection'); given.push(files.map(({ path, hash }) => `${path} ${hash.slice(0, 4)}`)); },
+    command: async (app: string, name: string) => { assert.deepEqual([app, name], ['game', 'content']); if (!open) throw new Error('game is not open'); },
+  } as unknown as AppPlace;
+  const giver = new ContentGiver(new FileTree(), 'game', 10), lines = async () => (await giver.lines(place)).join('\n');
+  await mkdir(place.workspace);
+  await giver.look(place);
+  assert.match(await lines(), /Nothing was exported yet/);
+  await write(place.files, { 'a.glb': 'small', 'a.blend': '', 'below/b.glb': 'small too', 'b.making.glb': 'half' });
+  await giver.look(place);
+  assert.deepEqual(given.at(-1)!.map((one) => one.split(' ')[0]), ['a.glb', 'below/b.glb']);
+  assert.match(await lines(), /a\.glb, exported .*\n.*\n?game does not have the newest yet: game is not open/s);
+  open = true;
+
+  // It has become too large. The one before stays, also after a new start.
+  const before = given.at(-1)!;
+  await write(place.files, { 'a.glb': 'larger than before' });
+  const later = new ContentGiver(new FileTree(), 'game', 10);
+  await later.look(place);
+  assert.deepEqual(given.at(-1), before);
+  assert.deepEqual(later.waiting.map(({ path }) => path), ['a.glb']);
+  assert.match((await later.lines(place)).join('\n'), /a\.glb, as it was before the last export/);
+  await later.want(place, 'a.glb');
+  await later.look(place);
+  assert.notDeepEqual(given.at(-1), before);
+  assert.deepEqual(later.waiting, []);
+  await assert.rejects(later.want(place, 'a.glb'), /does not wait/);
+  await later.look(place);
+  assert.deepEqual(later.waiting, [], 'the same one does not wait again');
+
+  failing = true;
+  await rm(join(place.files, 'a.glb'));
+  await assert.rejects(later.look(place), /no connection/);
+  assert.match((await later.lines(place)).join(), /tried again: no connection/);
+  failing = false;
+  await later.look(place);
+  assert.deepEqual(given.at(-1), [before[1]]);
 });

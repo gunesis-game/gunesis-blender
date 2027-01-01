@@ -156,6 +156,33 @@ class Guard:
         return lambda menu, context: draw(Menu(menu), context)
 
 
+class Side:
+    """The part at the side of the 3D view, with the tab of the add-on. In a new file Blender hides it."""
+
+    def __init__(self, tab):
+        self.tab = tab
+        self.waiting = []
+
+    def open(self):
+        for window in bpy.context.window_manager.windows:
+            for area in window.screen.areas:
+                if area.type == "VIEW_3D":
+                    area.spaces.active.show_region_ui = True
+                    self.waiting = [(area, 20)]
+
+    def choose(self):
+        """It has its tabs only after Blender has drawn it."""
+        waiting, self.waiting = self.waiting, []
+        for area, times in waiting:
+            try:
+                next(region for region in area.regions if region.type == "UI").active_panel_category = self.tab
+            except (TypeError, AttributeError, StopIteration):
+                if times:
+                    self.waiting.append((area, times - 1))
+            except ReferenceError:  # The area is gone.
+                pass
+
+
 class Session:
     def __init__(self, options):
         self.app = App()
@@ -163,6 +190,7 @@ class Session:
         self.work = Work(options["files"], options["copies"], self.app)
         self.guard = Guard(self.app)
         self.new = options["new"]
+        self.side = Side(options["tab"])
         self.restart = False
 
     def start(self):
@@ -202,6 +230,9 @@ class Session:
         if self.new:
             self.new = False
             self.work.begin()
+            self.side.open()
+        else:
+            self.side.choose()
         self.restart = self.restart or "restart" in commands
         if self.restart and not any(bpy.app.is_job_running(job) for job in ("RENDER", "OBJECT_BAKE", "COMPOSITE")):
             self.restart = False
