@@ -1,68 +1,127 @@
-import { join } from 'node:path';
+import { copyFile, mkdir } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import type { AppPlace } from '../config/gunesis/app-place.ts';
 import type { AppRequest } from '../config/gunesis/app-request.ts';
+import { BlenderBuilder } from '../config/gunesis/blender-builder.ts';
+import type { BuildPlace } from '../config/gunesis/build-place.ts';
+import { CppCompiler } from '../config/gunesis/cpp-compiler.ts';
 import { FileTree } from '../config/gunesis/file-tree.ts';
+import { GodotBuilder } from '../config/gunesis/godot-builder.ts';
+import type { GodotProgram } from '../config/gunesis/godot-program.ts';
 import type { PageButton } from '../config/gunesis/page-button.ts';
 import type { PagePart } from '../config/gunesis/page-part.ts';
 import type { ProjectApp } from '../config/gunesis/project-app.ts';
+import type { ProjectTest } from '../config/gunesis/project-test.ts';
+import { SourceFolders } from '../config/gunesis/source-folders.ts';
 import { BlendFiles } from './blend-files.ts';
 import { BlenderSession } from './blender-session.ts';
-import { ContentGiver } from './content-giver.ts';
+import { ExportedFiles } from './exported-files.ts';
+import { GameStarter } from './game-starter.ts';
+import { SampleExporter } from './sample-exporter.ts';
 
 /**
- * Starts Blender with the add-on that `gunesis-godot` makes, and gives that app what is exported. It builds nothing. Blender comes from a package, and the
- * files that people make with it are in the app's folder. None of them is ever in this repo.
+ * Here the game is made. Compiles the final engine and the add-on for Blender, from the C++ modules that `gunesis-godot`
+ * gives and those of the game, tests both with a sample from Blender, and starts Blender and games with them. The code
+ * and the files are in the app's folder. None of them is ever in this repo.
  */
 export class BlenderApp implements ProjectApp {
-  readonly uses = ['gunesis-godot'];
-  readonly #files = new BlendFiles(new FileTree(), 20);
-  readonly #session = new BlenderSession(new FileTree(), this.#files, join(import.meta.dirname, 'run_in_blender.py'));
-  readonly #content = new ContentGiver(new FileTree(), 'gunesis-godot', 5 * 1024 ** 2);
+  readonly uses = ['gunesis-core', 'gunesis-shard-manager', 'gunesis-godot'];
+  /** Godot writes into the first one while a game runs, and Python into the second one. */
+  readonly ignores = ['.godot', '__pycache__'];
+  /** Everything else is what people make in Blender. It is no reason to build anything. */
+  readonly builds = ['modules/', 'game/', 'samples/'];
+  readonly #tree = new FileTree();
+  readonly #sources = new SourceFolders(this.#tree);
+  readonly #addOn = new BlenderBuilder(this.#sources, new CppCompiler(this.#tree), 'add-on', 'gunesis/rules.dll', 'rule_tests.exe');
+  readonly #sample = new SampleExporter(this.#tree, join(import.meta.dirname, 'export_samples.py'), 'gunesis.export');
+  readonly #engine = new GodotBuilder(this.#tree, this.#sources);
+  readonly #programs: readonly GodotProgram[] = [
+    // It has to open the project folder that it is told to. The compressors make textures smaller when a game is packaged.
+    { name: 'godot.exe', target: 'template_debug', options: ['disable_path_overrides=no', 'etcpak_export_templates=yes', 'cvtt_export_templates=yes'], locked: false },
+    // A player must not be able to make the game open something else, or give away its content.
+    { name: 'game.exe', target: 'template_release', options: ['disable_overrides=yes', 'disable_path_overrides=yes'], locked: true },
+  ];
+  readonly #certificate = 'development/certificate';
+  readonly #files = new BlendFiles(this.#tree, 20);
+  readonly #session = new BlenderSession(this.#tree, this.#files, join(import.meta.dirname, 'run_in_blender.py'));
+  readonly #exported = new ExportedFiles(this.#tree, this.ignores, 'samples/', 'content');
+  readonly #game = new GameStarter('godot.exe', 'gunesis-shard-manager', this.#certificate);
   /** So many files have a button. Blender itself can open all. */
   readonly #shown = 12;
 
-  async refreshed(place: AppPlace): Promise<void> {
-    if (!this.#session.ready) {
-      await this.#session.begin(place);
-      place.log('Looking whether Blender has to be put together, which takes some seconds');
-    }
-    await this.#session.use(join(await place.joined('@gunesis-game/blender'), 'blender.exe'), join(place.used('gunesis-godot'), 'add-on'));
+  async build(place: BuildPlace): Promise<void> {
+    const folders = [place.files, place.release('gunesis-core'), join(place.release('gunesis-godot'), 'code')];
+    // First what says within seconds whether something is wrong.
+    await this.#addOn.build(place, folders);
+    await this.#sample.build(place, join(place.candidate, 'add-on'), join(place.files, 'samples'), join(place.candidate, 'content/samples'));
+    await this.#engine.build(place, folders, this.#programs);
+    // A game for developers only trusts a manager that has the key of this one.
+    const certificate = join(place.candidate, this.#certificate);
+    await mkdir(dirname(certificate), { recursive: true });
+    await copyFile(join(place.release('gunesis-shard-manager'), this.#certificate), certificate);
   }
 
-  changed(place: AppPlace): Promise<void> {
-    return this.#content.look(place);
+  tests(): readonly ProjectTest[] {
+    return this.#programs.map(({ name }) => ({ name: `${name} starts`, program: name, options: ['--headless', '--version'], says: ['custom_build'], seconds: 20, together: 'start' }));
+  }
+
+  /** Tests get a manager of their own, which begins with nothing. `{manager}` in their options is its address. */
+  async prepareTests(place: AppPlace): Promise<Readonly<Record<string, string>>> {
+    const input = { tests: true };
+    await place.command('gunesis-shard-manager', 'stop', input);
+    const { address } = await place.command('gunesis-shard-manager', 'manager', input) as { address: string };
+    return { manager: address };
+  }
+
+  async released(place: AppPlace): Promise<void> {
+    if (!this.#session.ready) await this.#session.begin(place);
+    await this.#session.use(join(await place.joined('@gunesis-game/blender'), 'blender.exe'), join((await place.release())!, 'add-on'));
   }
 
   /**
    * `new` opens a new file, `copy` the last one that nobody has saved, and `open <path>` one in the app's folder.
-   * `give <path>` gives a large file to the game. The query `content` is answered with the list of what was given.
+   * `show <path>` shows an exported file by itself, `play <path>` starts one more game in an exported level, and `stop`
+   * ends all games.
    */
   async answer({ kind, name }: AppRequest, place: AppPlace): Promise<unknown> {
-    if (kind === 'query' && name === 'content') return this.#content.given(place);
     if (kind !== 'command') throw new Error(`there is no ${kind} "${name}"`);
     if (name === 'new') await this.#session.start(place);
     else if (name === 'copy') await this.#session.startCopy(place);
-    else if (name.startsWith('give ')) {
-      await this.#content.want(place, name.slice('give '.length));
-      // It can take long. The page shows what becomes of it.
-      void this.#content.look(place).catch((error: Error) => place.log(error.message));
-    } else {
-      const path = /^open (.+)$/.exec(name)?.[1];
-      if (path === undefined || !(await this.#files.list(place.files)).includes(path)) throw new Error('there is no such file');
-      await this.#session.start(place, join(place.files, path));
+    // It can take longer than whoever asked waits.
+    else if (name === 'stop') void this.#game.stop();
+    else {
+      const [, what, path] = /^(open|show|play) (.+)$/.exec(name) ?? [];
+      if (what === 'open' && (await this.#files.list(place.files)).includes(path!)) {
+        await this.#session.start(place, join(place.files, path!));
+        return {};
+      }
+      const file = what === 'open' ? undefined : (await this.#exported.list(place)).find((one) => one.path === path);
+      if (file === undefined) throw new Error('there is no such file');
+      const at = file.place.replaceAll('\\', '/');
+      if (what === 'show') return { player: await this.#game.start(place, 'show.tscn', [`--show=${at}`], false) };
+      if (file.kind !== 'level') throw new Error('this file is no level');
+      return { player: await this.#game.start(place, 'level.tscn', [`--level=${at}`], true) };
     }
     return {};
   }
 
   async page(place: AppPlace): Promise<readonly PagePart[]> {
-    const waiting = this.#content.waiting.map(({ path, size }) => ({ label: `Show ${path} in the game (${(size / 1024 ** 2).toFixed(0)} MB)`, command: `give ${path}` }));
-    return [...await this.#blender(place), { title: 'In the game', lines: await this.#content.lines(place), buttons: waiting }];
+    const exported = (await this.#exported.list(place)).slice(0, this.#shown);
+    return [
+      ...await this.#blender(place),
+      {
+        title: 'Exported for the game',
+        lines: exported.length > 0 ? exported.map(({ path, exported: time }) => `${path}, exported ${time.toLocaleString('en-GB')}`) : ['Nothing was exported yet. In Blender, "Export for the game" is in the tab "Gunesis" at the side of the 3D view.'],
+        buttons: exported.flatMap(({ path, kind }) => [{ label: `Show ${path}`, command: `show ${path}` }, ...kind === 'level' ? [{ label: `Play ${path}`, command: `play ${path}` }] : []]),
+      },
+      { title: 'Games', lines: this.#game.lines(), buttons: this.#game.open ? [{ label: 'Stop all', command: 'stop' }] : [] },
+    ];
   }
 
   async #blender(place: AppPlace): Promise<readonly PagePart[]> {
     const lines = this.#session.lines(place);
     if (this.#session.open) return [{ title: 'Blender', lines: lines.length > 0 ? lines : ['Blender starts'] }];
-    if (!this.#session.ready) return [{ title: 'Blender', lines: [...lines, 'Blender can be opened as soon as the add-on of gunesis-godot is here.'] }];
+    if (!this.#session.ready) return [{ title: 'Blender', lines: [...lines, 'Blender can be opened as soon as there is a release.'] }];
     const files = await this.#files.list(place.files), copy = await this.#session.copy(place);
     const buttons: PageButton[] = [{ label: 'New file', command: 'new' }, ...files.slice(0, this.#shown).map((path) => ({ label: `Open ${path}`, command: `open ${path}` }))];
     if (files.length > this.#shown) lines.push(`There are ${files.length - this.#shown} more files. Open any one, and then those in Blender.`);

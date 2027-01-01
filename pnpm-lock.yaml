@@ -6,8 +6,8 @@ importers:
   .:
     configDependencies:
       '@gunesis-game/pnpm-plugin-gunesis-infra':
-        specifier: 0.7.0
-        version: 0.7.0
+        specifier: 0.8.0
+        version: 0.8.0
     packageManagerDependencies:
       pnpm:
         specifier: 12.27.0
@@ -15,8 +15,8 @@ importers:
 
 packages:
 
-  '@gunesis-game/pnpm-plugin-gunesis-infra@0.7.0':
-    resolution: {integrity: sha512-jrP6kPLqt96OlJbFhPctR8xkCXt3+9XqaNEHW3uMz3C1J5y8f0ipyIzE7X8siuTWReDxGOxFkgMsYAAj/KOmIg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/pnpm-plugin-gunesis-infra/0.7.0/7af9389d92120cdeb9af7b642280440ca0c82ec5}
+  '@gunesis-game/pnpm-plugin-gunesis-infra@0.8.0':
+    resolution: {integrity: sha512-qg9VwrHni6GyRQTcH812y9OOA+jZS4i2YFLV0PxkAeg7MnJfaOxruNu4HMHjfj8/o2NX0eevwMUWsYKq/ZIadg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/pnpm-plugin-gunesis-infra/0.8.0/fd50846ebd1089f8486417e78665e81810a56b96}
 
   '@pnpm/exe.android-arm64@12.27.0':
     resolution: {integrity: sha512-CTP1f+C7E1IENiB6hE7J4SHlGd/6dVXrHh3QdIeEqjv6AbDkeMaRyo0sgKv1eTRfz2aMrwAJEKQby9O+Lh7wYg==}
@@ -113,7 +113,7 @@ packages:
 
 snapshots:
 
-  '@gunesis-game/pnpm-plugin-gunesis-infra@0.7.0': {}
+  '@gunesis-game/pnpm-plugin-gunesis-infra@0.8.0': {}
 
   '@pnpm/exe.android-arm64@12.27.0':
     optional: true
@@ -198,6 +198,15 @@ importers:
       '@gunesis-game/blender':
         specifier: 5.2.6-1
         version: 5.2.6-1
+      '@gunesis-game/gcc':
+        specifier: 16.2.0-1
+        version: 16.2.0-1
+      '@gunesis-game/godot':
+        specifier: 4.8.0-1
+        version: 4.8.0-1
+      '@gunesis-game/python':
+        specifier: 3.13.17-1
+        version: 3.13.17-1
 
 packages:
 
@@ -361,6 +370,106 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@gunesis-game/gcc-10@16.2.0-1':
+    resolution: {integrity: sha512-YDvMkGoCMx7gO0tZAMuUFHSaSbiHXi0hYC1/LdfSQ6tOKXKMx4tp1/J6nj1gdQVPI4YaCF+gTMpJbRMwClTguQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-10/16.2.0-1/3ee149c4f5854105c33bd04ee59c9fd185d6d7bc}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc-1@16.2.0-1':
+    resolution: {integrity: sha512-Wln2mo9PZ19jKtX/3/TFivXVhAtUZqhBj0upDO9fwdS9X02ARBQQxgdHJw8Nruertp2diEDSczCLnhqfYGOV4Q==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-1/16.2.0-1/8f39245f023baff302c7af9943be1d3d36b91b6a}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc-2@16.2.0-1':
+    resolution: {integrity: sha512-UOSmIq9IH3MdPWYMe4iEw7twa+Tpm9NYWufBEVRbzysaA1wvCkk3ucN3ccIyzW2++txHw5eJYFikson987xpbw==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-2/16.2.0-1/bce0799401892653f97c8e5992c97a809c7f2d3b}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc-3@16.2.0-1':
+    resolution: {integrity: sha512-vD8dP5kQWuPn/2KuLeowr/3CeiMeLoNGDC/PBkx1HylwQ6Xvh3fPm2a3xUEWy7pO9zKmIUmTZFq64jg18xu0Rg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-3/16.2.0-1/97948b4ad39c02b5c21aeebc215ab9148178cb96}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc-4@16.2.0-1':
+    resolution: {integrity: sha512-p2OJu3lFtqiOz5BoJGEpTvHSmCPETN7DS/KsGJ5bO8eK2SbtUMFL+ie6bpnzemZDdfu0mD1qY/JiPZ6pudkzGg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-4/16.2.0-1/c60735ca3d38b85522cb32b1ec0b8f280a1c84f5}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc-5@16.2.0-1':
+    resolution: {integrity: sha512-PzGxNdo8/U7Asbx+BUhzX0kefCB33vM3dCEPl7yrbj7jZi9Pt0nG+9Y6TlIvCyEGn3zBUMgvTy2jPoTgiTSNLQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-5/16.2.0-1/54abd9140689a9aa6cffaf1071b49700ebb051e3}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc-6@16.2.0-1':
+    resolution: {integrity: sha512-GfwQgXPriYA7S6PZJncojtHcmqcKwacwMnuHpyGDXTCeXJuiIVuMHWyEao3o+DTlK1gARxZrsnQjx2epCgqOKw==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-6/16.2.0-1/619509d145023e68cce8bca0b14dffa9ea2110c1}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc-7@16.2.0-1':
+    resolution: {integrity: sha512-5Apuj9uPSV//B/puRATRiXMKbQcCnyBina5efp4hnBwUZ1czujbfjyr/bLZPe8Q2uVh88de6905qoLXCrQiu1Q==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-7/16.2.0-1/0999ec3ddce73702ef671c9ad57d1735697516b4}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc-8@16.2.0-1':
+    resolution: {integrity: sha512-8E/ca355z98eMoWlEVXopHhpuJ59KV3xjvI6YvYSJcji6JUG0xhMSFTIIhK5yp8NhzdRcMeMXqRPf4lnrHWufw==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-8/16.2.0-1/95493cc327afa4eb4ccb64f12eb2f5a30b21c1de}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc-9@16.2.0-1':
+    resolution: {integrity: sha512-0/UeONyDgbKeOhWjnVuvToLrrB5KjqrI3dnE5UDr7JyRVzM2GAPvODxEVrnUL5LzYUWkynrldvD6ShWYyIvytg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc-9/16.2.0-1/4e47f41676043bcf7becfa517e3835163512cc66}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/gcc@16.2.0-1':
+    resolution: {integrity: sha512-i8MrMR15meuAeP0rivopzGIHgFivf7llktL4YarSteOOWLsxXWQU8fL4un8QlxJ/tk0Xf1I8tqrtXap0GS19yA==, tarball: https://npm.pkg.github.com/download/@gunesis-game/gcc/16.2.0-1/c02369e93b63734e69cf1e207cc813bf660d92eb}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/godot-1@4.8.0-1':
+    resolution: {integrity: sha512-yMwWvktnjoYScEZ4ifyWmjiwCnoo2ktQk503lRzoqBM4232Zp8zHK8HIoic4ypvJmw7rwWrGZ4+6nmT/3kYRNQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/godot-1/4.8.0-1/9fa6b041a47cb0528793bea93658c920470bf4c4}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/godot-2@4.8.0-1':
+    resolution: {integrity: sha512-6UfGuUrflrsKG0QRqnV2dC0PRnnLaKaCxUzehnWyY88a8kwHZwrOgtdHnEio+VAkGw2IbUc9tt3lFiktIpln6g==, tarball: https://npm.pkg.github.com/download/@gunesis-game/godot-2/4.8.0-1/13b8c7b6a4e9d41949a6a439473000b1374e1a95}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/godot-3@4.8.0-1':
+    resolution: {integrity: sha512-MF8XYqQtva+OQcsjKr5N0sAJa/yO1wmYsFYRgFvBiyP1ydZHoZx2AIFhR3vyjKx9eS4+sGdsdrBXqrVP99lrIQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/godot-3/4.8.0-1/abaf16bdab0b94d34def042e3acc6d306e1422b9}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/godot-4@4.8.0-1':
+    resolution: {integrity: sha512-K7Fy7Oi07PxmrX9GKGShOSOT3xS4l85pSvbDfdsbvFagRafhtKkOY1+pgQFGg/SFGDcmB/YjVo3RAnCezMSSzA==, tarball: https://npm.pkg.github.com/download/@gunesis-game/godot-4/4.8.0-1/8b928a3e85e58f96002ffb12ec742d5198a9864d}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/godot-5@4.8.0-1':
+    resolution: {integrity: sha512-VChgaeKsm5Ok5hHV/3G1v75LOFQNlHI52ryUiaFhLPJiJbwyN2ayXbDn9JVsw/cipfryldK33YH8bqUoePszaQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/godot-5/4.8.0-1/4de2c50bc28050afabf946a86a3045bb02c2243f}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/godot@4.8.0-1':
+    resolution: {integrity: sha512-94akUL95P00o2xT9bFr4akH6qkPlxeN5TGeK9Zq85KZC0I4nqrPMazjdse5SLHr1bRIOh8q4xudgGb6LHQ6J5Q==, tarball: https://npm.pkg.github.com/download/@gunesis-game/godot/4.8.0-1/a8710990296f3e2a794b858a1c2514aeb4e809c5}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/python-1@3.13.17-1':
+    resolution: {integrity: sha512-gk0aC+3LUc8LvikkUhRq8uc+3ja+akbHpAn3d3RgJlK8mxZOGz00c7Ax/Kn6Cu8ewubuatWB6P0fVBMSk5m3yg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/python-1/3.13.17-1/35ab9e3b6226e0e38df769b57f83e8971d13bb73}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/python-2@3.13.17-1':
+    resolution: {integrity: sha512-0IWPP0LbHrjLR2MyD0dNgECLVHmFdNW+7D5E5peQy1a1sj+lobC/zzIjuD6qmliqqCMTAHLFeDvwlCUUwXTfyg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/python-2/3.13.17-1/ba2f125d8bc01ce6613ecf3eabc92150d33f5d0c}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/python@3.13.17-1':
+    resolution: {integrity: sha512-rt7m40lwuUS8yZVe4CUpMtH8jCZPfb6BddZOZHNVBLixdqHMggj90LirjooUYsDvsMjXCx16VgQEjp0tTeJZgg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/python/3.13.17-1/57950fbea5410054d173c664a9575cadd6037cd8}
+    cpu: [x64]
+    os: [win32]
+
 snapshots:
 
   '@gunesis-game/blender-10@5.2.6-1': {}
@@ -458,3 +567,63 @@ snapshots:
       '@gunesis-game/blender-7': 5.2.6-1
       '@gunesis-game/blender-8': 5.2.6-1
       '@gunesis-game/blender-9': 5.2.6-1
+
+  '@gunesis-game/gcc-10@16.2.0-1': {}
+
+  '@gunesis-game/gcc-1@16.2.0-1': {}
+
+  '@gunesis-game/gcc-2@16.2.0-1': {}
+
+  '@gunesis-game/gcc-3@16.2.0-1': {}
+
+  '@gunesis-game/gcc-4@16.2.0-1': {}
+
+  '@gunesis-game/gcc-5@16.2.0-1': {}
+
+  '@gunesis-game/gcc-6@16.2.0-1': {}
+
+  '@gunesis-game/gcc-7@16.2.0-1': {}
+
+  '@gunesis-game/gcc-8@16.2.0-1': {}
+
+  '@gunesis-game/gcc-9@16.2.0-1': {}
+
+  '@gunesis-game/gcc@16.2.0-1':
+    dependencies:
+      '@gunesis-game/gcc-1': 16.2.0-1
+      '@gunesis-game/gcc-10': 16.2.0-1
+      '@gunesis-game/gcc-2': 16.2.0-1
+      '@gunesis-game/gcc-3': 16.2.0-1
+      '@gunesis-game/gcc-4': 16.2.0-1
+      '@gunesis-game/gcc-5': 16.2.0-1
+      '@gunesis-game/gcc-6': 16.2.0-1
+      '@gunesis-game/gcc-7': 16.2.0-1
+      '@gunesis-game/gcc-8': 16.2.0-1
+      '@gunesis-game/gcc-9': 16.2.0-1
+
+  '@gunesis-game/godot-1@4.8.0-1': {}
+
+  '@gunesis-game/godot-2@4.8.0-1': {}
+
+  '@gunesis-game/godot-3@4.8.0-1': {}
+
+  '@gunesis-game/godot-4@4.8.0-1': {}
+
+  '@gunesis-game/godot-5@4.8.0-1': {}
+
+  '@gunesis-game/godot@4.8.0-1':
+    dependencies:
+      '@gunesis-game/godot-1': 4.8.0-1
+      '@gunesis-game/godot-2': 4.8.0-1
+      '@gunesis-game/godot-3': 4.8.0-1
+      '@gunesis-game/godot-4': 4.8.0-1
+      '@gunesis-game/godot-5': 4.8.0-1
+
+  '@gunesis-game/python-1@3.13.17-1': {}
+
+  '@gunesis-game/python-2@3.13.17-1': {}
+
+  '@gunesis-game/python@3.13.17-1':
+    dependencies:
+      '@gunesis-game/python-1': 3.13.17-1
+      '@gunesis-game/python-2': 3.13.17-1

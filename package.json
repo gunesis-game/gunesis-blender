@@ -1,6 +1,6 @@
 {
   "name": "@gunesis-game/gunesis-blender",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "scripts": {
     "test": "node --test test/*.test.ts",
     "try": "node node_modules/.pnpm-config/@gunesis-game/pnpm-plugin-gunesis-infra/cf-infra-app/pnpmfile.mjs"
@@ -26,6 +26,9 @@
     "config"
   ],
   "dependencies": {
-    "@gunesis-game/blender": "5.2.6-1"
+    "@gunesis-game/blender": "5.2.6-1",
+    "@gunesis-game/gcc": "16.2.0-1",
+    "@gunesis-game/godot": "4.8.0-1",
+    "@gunesis-game/python": "3.13.17-1"
   }
 }

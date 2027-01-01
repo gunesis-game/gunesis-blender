@@ -8,6 +8,7 @@ import { test, type TestContext } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import type { AppPlace } from '../config/gunesis/app-place.ts';
+import type { BuildPlace } from '../config/gunesis/build-place.ts';
 import { FileTree } from '../config/gunesis/file-tree.ts';
 import { JsonFile } from '../config/gunesis/json-file.ts';
 import { PackageFolders } from '../config/gunesis/package-folders.ts';
@@ -15,14 +16,16 @@ import { ProgramStarter } from '../config/gunesis/program-starter.ts';
 import { startTestRoot } from '../node_modules/.pnpm-config/@gunesis-game/pnpm-plugin-gunesis-infra/pnpmfile.mjs';
 import { BlendFiles } from '../src/blend-files.ts';
 import { BlenderSession } from '../src/blender-session.ts';
-import { ContentGiver } from '../src/content-giver.ts';
+import { ExportedFiles } from '../src/exported-files.ts';
+import { GameStarter } from '../src/game-starter.ts';
+import { SampleExporter } from '../src/sample-exporter.ts';
 
 /** Stands for Blender with its script: it has the same options, and says the same things. */
 const standIn = `
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 const words = process.argv.slice(2), options = JSON.parse(words.at(-1)), tell = (news) => console.log('@app ' + JSON.stringify(news));
-let file = words[0].endsWith('.blend') ? words[0] : join(options.files, 'untitled-1.blend');
+let file = options.new ? join(options.files, 'untitled-1.blend') : options.file;
 if (options.new) writeFileSync(file, 'new');
 const addOn = readFileSync(join(process.env.BLENDER_USER_RESOURCES, 'scripts/addons', options.addOns[0], '__init__.py'), 'utf8');
 console.log('noise');
@@ -74,15 +77,15 @@ async function session(t: TestContext) {
   return { dir, place, programs, log, create, blender: create(), file: join(dir, 'files/levels/level.blend') };
 }
 
-test('it waits for the add-on', async (t) => {
+test('it waits for the code of gunesis-godot', async (t) => {
   let close = async () => {};
   t.after(() => close());
   const root = await startTestRoot({ projects: [join(import.meta.dirname, '..')], port: 0, identity: { user: 'u', email: 'u@example.test' }, dataDir: await folder(t), clear: false, freshInstances: false });
   close = () => root.close();
   const page = async () => (await fetch(root.origin)).text();
   let text = '';
-  await until(async () => (text = await page()).includes('Waiting for gunesis-godot, which is not open'), () => text);
-  assert.match(text, /as soon as the add-on of gunesis-godot is here/);
+  await until(async () => /Waiting for gunesis-core, which is not open[^]*Waiting for gunesis-godot, which is not open/.test(text = await page()), () => text);
+  assert.match(text, /as soon as there is a release/);
   assert.doesNotMatch(text, /New file/);
 });
 
@@ -93,6 +96,12 @@ test('Blender comes back with the same file and the new add-on', async (t) => {
   await blender.start(place, file);
   await assert.rejects(blender.start(place), /open already/);
   await until(() => lines().includes('open with levels/level.blend') && lines().includes('https://example.com/one'), lines);
+  // Otherwise saving a sample, which makes a release too, would go on for ever.
+  await write(dir, { 'same/helper/__init__.py': 'one' });
+  const { id } = programs.running()[0]!;
+  await blender.use(process.execPath, join(dir, 'same'));
+  await wait(500);
+  assert.equal(programs.running()[0]!.id, id, 'it stays open if the add-on is the same');
   await blender.use(process.execPath, join(dir, 'two'));
   await until(() => lines().includes('open with levels/level.blend') && lines().includes('https://example.com/two'), lines);
   // It was not closed by force, and nothing was left to be opened.
@@ -108,6 +117,7 @@ test('what was open is there again after Blender had to end', async (t) => {
   await until(() => lines().includes('open with'), lines);
   await programs.running()[0]!.finish();
   await until(() => !blender.open, lines);
+  assert.equal((await readFile(join(place.workspace, 'open.json'), 'utf8')).trim(), '{}', 'it was written down before');
   assert.equal(await readFile(file, 'utf8'), 'a level', 'the file itself stays as it was saved');
 
   // Also after the app has started again.
@@ -179,45 +189,151 @@ test('the script works in Blender', { timeout: 120_000 }, async (t) => {
   assert.ok(existsSync(join(dir, 'copies', copy)));
 });
 
-test('small files that were exported are given by themselves, and large ones when somebody wants them', async (t) => {
-  const dir = await folder(t), log: string[] = [], given: string[][] = [];
-  let open = false, failing = false;
+/** What an add-on has put into a file is lost if Blender opens the file before the add-on is on. */
+test('a file keeps what an add-on has put into it', { timeout: 120_000 }, async (t) => {
+  const dir = await folder(t), tree = new FileTree(), file = join(dir, 'files/rules.blend');
+  const blender = join(await new PackageFolders(join(import.meta.dirname, '../package.json'), join(dir, 'packages'), tree, new JsonFile(join(dir, 'packages.json'), {})).joined('@gunesis-game/blender'), 'blender.exe');
+  await write(dir, {
+    'files/.keep': '',
+    'user/scripts/addons/helper/__init__.py': `import bpy
+class Tree(bpy.types.NodeTree):
+    bl_idname, bl_label, bl_icon = "HelperTree", "Tree", "NODETREE"
+class Line(bpy.types.NodeSocket):
+    bl_idname, bl_label = "HelperLine", "Line"
+    def draw(self, context, layout, node, text): pass
+    @classmethod
+    def draw_color_simple(cls): return (1, 1, 1, 1)
+class Box(bpy.types.Node):
+    bl_idname, bl_label = "HelperBox", "Box"
+    def init(self, context):
+        self.inputs.new("HelperLine", "in")
+        self.outputs.new("HelperLine", "out")
+def register():
+    for one in (Tree, Line, Box): bpy.utils.register_class(one)
+def unregister(): pass
+`,
+    'make.py': `import addon_utils, bpy, sys
+addon_utils.enable("helper", default_set=True, persistent=True)
+tree = bpy.data.node_groups.new("Rules", "HelperTree")
+tree.use_fake_user = True
+one, other = tree.nodes.new("HelperBox"), tree.nodes.new("HelperBox")
+tree.links.new(one.outputs[0], other.inputs[0])
+bpy.ops.wm.save_as_mainfile(filepath=sys.argv[-1])
+`,
+    'look.py': `import bpy
+print("lines:", [len(tree.links) for tree in bpy.data.node_groups], bpy.data.filepath)
+`,
+  });
+  const run = async (...options: string[]) => (await promisify(execFile)(blender, ['--background', '--python-exit-code', '1', ...options], { env: { SYSTEMROOT: process.env.SYSTEMROOT!, TEMP: dir, TMP: dir, BLENDER_USER_RESOURCES: join(dir, 'user'), PYTHONDONTWRITEBYTECODE: '1' } })).stdout;
+  await run('--python', join(dir, 'make.py'), '--', file);
+  const options = (name: string) => JSON.stringify({ files: join(dir, 'files'), copies: join(dir, 'copies'), addOns: ['helper'], new: false, file: name, tab: 'Helper' });
+  const script = join(import.meta.dirname, '../src/run_in_blender.py');
+  const [said, missing] = await Promise.all([run('--python', script, '--python', join(dir, 'look.py'), '--', options(file)), run('--python', script, '--', options(join(dir, 'files/none.blend')))]);
+  assert.match(said, /lines: \[1\] .*rules\.blend/);
+  assert.match(missing, /@app .*"problem": "The file could not be opened/);
+});
+
+/** The real Blender again, with an add-on that only writes what is in the file. */
+test('the sample is exported with the add-on of the candidate, and a problem is said', { timeout: 120_000 }, async (t) => {
+  const dir = await folder(t), tree = new FileTree(), programs = new ProgramStarter(), log: string[] = [];
+  const packages = new PackageFolders(join(import.meta.dirname, '../package.json'), join(dir, 'packages'), tree, new JsonFile(join(dir, 'packages.json'), {}));
+  const blender = join(await packages.joined('@gunesis-game/blender'), 'blender.exe'), samples = join(dir, 'files/samples');
+  await write(dir, {
+    'add-on/helper/__init__.py': `import bpy
+class Export(bpy.types.Operator):
+    bl_idname, bl_label = "helper.export", "Export"
+    filepath: bpy.props.StringProperty()
+    def execute(self, context):
+        if bpy.data.objects.get("Wrong"):
+            self.report({"ERROR"}, "To be corrected first:\\nthe name")
+            return {"CANCELLED"}
+        open(self.filepath, "w").write(",".join(sorted(one.name for one in bpy.data.objects)))
+        return {"FINISHED"}
+def register(): bpy.utils.register_class(Export)
+def unregister(): bpy.utils.unregister_class(Export)
+`,
+    'make.py': `import bpy, sys
+from pathlib import Path
+folder = Path(sys.argv[-1])
+(folder / "below").mkdir(parents=True)
+for name in ("One", "Two", "Wrong"):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.data.scenes[0].collection.objects.link(bpy.data.objects.new(name, None))
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder / ("below" if name == "Two" else ".") / (name + ".blend")))
+`,
+  });
+  await promisify(execFile)(blender, ['--background', '--python-exit-code', '1', '--python', join(dir, 'make.py'), '--', samples], { env: { SYSTEMROOT: process.env.SYSTEMROOT!, TEMP: dir, TMP: dir } });
+  const before = await tree.describe(samples);
+  const place = { workspace: join(dir, 'workspace'), joined: (name: string) => packages.joined(name), run: (...all: Parameters<ProgramStarter['runWell']>) => programs.runWell(...all), log: (text: string) => log.push(text) } as unknown as BuildPlace;
+  const exporter = new SampleExporter(tree, join(import.meta.dirname, '../src/export_samples.py'), 'helper.export');
+  const run = (to: string) => exporter.build(place, join(dir, 'add-on'), samples, join(dir, to));
+  await assert.rejects(run('refused'), /^Error: Wrong\.blend: To be corrected first:\nthe name$/);
+  assert.deepEqual(await tree.describe(samples), before, 'nothing is written beside the files');
+  await rm(join(samples, 'Wrong.blend'));
+  await run('made');
+  assert.deepEqual(await tree.list(join(dir, 'made')), ['One.glb', 'below/Two.glb']);
+  assert.equal(await readFile(join(dir, 'made/below/Two.glb'), 'utf8'), 'Two');
+  await exporter.build(place, join(dir, 'add-on'), join(dir, 'files/none'), join(dir, 'none'));
+  assert.ok(!existsSync(join(dir, 'none')), 'without a sample there is nothing to do');
+});
+
+/** The beginning of a file as the add-on writes it. */
+const glb = (kind: string): string => {
+  const text = JSON.stringify({ asset: {}, extras: { gunesis: { kind } } }), start = Buffer.alloc(20);
+  start.write('glTF', 'latin1');
+  start.writeUInt32LE(text.length, 12);
+  return start.toString('latin1') + text;
+};
+
+test('what was exported is found with its kind, and the sample comes from the release', async (t) => {
+  const dir = await folder(t), files = new ExportedFiles(new FileTree(), ['.godot'], 'samples/', 'content');
+  let release: string | undefined;
+  const place = { files: join(dir, 'files'), release: async () => release } as unknown as AppPlace;
+  const found = async () => (await files.list(place)).map(({ path, kind, place: at }) => [path, kind, at.startsWith(join(dir, 'release'))]);
+  assert.deepEqual(await found(), []);
+  await write(dir, {
+    'files/levels/one.glb': glb('level'), 'files/new.glb': glb('model'), 'files/half.making.glb': '', 'files/other.glb': 'something else', 'files/one.blend': '',
+    'files/samples/level.glb': glb('level'), 'files/game/.godot/kept.glb': '', 'release/content/samples/level.glb': glb('level'),
+  });
+  for (const [path, time] of [['levels/one.glb', 1], ['new.glb', 3], ['other.glb', 2]] as const) await utimes(join(dir, 'files', path), time, time);
+  const own = [['new.glb', 'model', false], ['other.glb', '', false], ['levels/one.glb', 'level', false]];
+  assert.deepEqual(await found(), own);
+  release = join(dir, 'release');
+  assert.deepEqual(await found(), [...own, ['samples/level.glb', 'level', true]]);
+  await write(dir, { 'files/new.glb': glb('effect') });
+  assert.deepEqual((await found())[0], ['new.glb', 'effect', false]);
+});
+
+test('up to four games run at once, each with a place of their own', async (t) => {
+  const dir = await folder(t), started: { program: string; options: readonly string[]; own: string; end: () => void }[] = [], asked: unknown[] = [], log: string[] = [];
+  let release: string | undefined, answer: unknown = {};
   const place = {
-    files: join(dir, 'files'), workspace: join(dir, 'kept'), log: (text: string) => log.push(text),
-    give: async (files: { path: string; hash: string }[]) => { if (failing) throw new Error('no connection'); given.push(files.map(({ path, hash }) => `${path} ${hash.slice(0, 4)}`)); },
-    command: async (app: string, name: string) => { assert.deepEqual([app, name], ['game', 'content']); if (!open) throw new Error('game is not open'); },
+    files: join(dir, 'files'), workspace: join(dir, 'kept'), release: async () => release, log: (text: string) => log.push(text),
+    command: async (...words: unknown[]) => (asked.push(words), answer),
+    start: (program: string, options: readonly string[], settings: { window: boolean; environment: Record<string, string> }) => {
+      assert.ok(settings.window);
+      const { promise, resolve } = Promise.withResolvers<unknown>(), end = () => resolve({ code: 0, output: '' });
+      started.push({ program, options, own: settings.environment.APPDATA!, end });
+      return { since: new Date(), ended: promise, finish: async () => end() };
+    },
   } as unknown as AppPlace;
-  const giver = new ContentGiver(new FileTree(), 'game', 10), lines = async () => (await giver.lines(place)).join('\n');
-  await mkdir(place.workspace);
-  await giver.look(place);
-  assert.match(await lines(), /Nothing was exported yet/);
-  await write(place.files, { 'a.glb': 'small', 'a.blend': '', 'below/b.glb': 'small too', 'b.making.glb': 'half' });
-  await giver.look(place);
-  assert.deepEqual(given.at(-1)!.map((one) => one.split(' ')[0]), ['a.glb', 'below/b.glb']);
-  assert.match(await lines(), /a\.glb, exported .*\n.*\n?game does not have the newest yet: game is not open/s);
-  open = true;
-
-  // It has become too large. The one before stays, also after a new start.
-  const before = given.at(-1)!;
-  await write(place.files, { 'a.glb': 'larger than before' });
-  const later = new ContentGiver(new FileTree(), 'game', 10);
-  await later.look(place);
-  assert.deepEqual(given.at(-1), before);
-  assert.deepEqual(later.waiting.map(({ path }) => path), ['a.glb']);
-  assert.match((await later.lines(place)).join('\n'), /a\.glb, as it was before the last export/);
-  await later.want(place, 'a.glb');
-  await later.look(place);
-  assert.notDeepEqual(given.at(-1), before);
-  assert.deepEqual(later.waiting, []);
-  await assert.rejects(later.want(place, 'a.glb'), /does not wait/);
-  await later.look(place);
-  assert.deepEqual(later.waiting, [], 'the same one does not wait again');
-
-  failing = true;
-  await rm(join(place.files, 'a.glb'));
-  await assert.rejects(later.look(place), /no connection/);
-  assert.match((await later.lines(place)).join(), /tried again: no connection/);
-  failing = false;
-  await later.look(place);
-  assert.deepEqual(given.at(-1), [before[1]]);
+  const games = new GameStarter('godot.exe', 'manager', 'development/certificate');
+  await assert.rejects(games.start(place, 'show.tscn', [], false), /no release yet/);
+  release = join(dir, 'release');
+  await assert.rejects(games.start(place, 'show.tscn', [], false), /has no show\.tscn/);
+  await write(dir, { 'files/game/show.tscn': '', 'files/game/level.tscn': '' });
+  await games.start(place, 'show.tscn', ['--show=C:/a.glb'], false);
+  assert.deepEqual(asked, [], 'a file by itself needs no manager');
+  assert.deepEqual([started[0]!.program, started[0]!.options], [join(release, 'godot.exe'), ['--path', join(dir, 'files/game'), 'res://show.tscn', '--position', '8,40', '--', '--show=C:/a.glb', '--player=player 1']]);
+  await assert.rejects(games.start(place, 'level.tscn', [], true), /did not say where the manager is/);
+  answer = { address: '127.0.0.1:2' };
+  const players = await Promise.all([1, 2, 3].map(() => games.start(place, 'level.tscn', ['--level=C:/b.glb'], true)));
+  assert.deepEqual(players.sort(), [2, 3, 4]);
+  assert.deepEqual(started[1]!.options.slice(6, 9), ['--level=C:/b.glb', '--manager=127.0.0.1:2', `--certificate=${join(release, 'development/certificate')}`]);
+  assert.deepEqual([new Set(started.map(({ own }) => own)).size, new Set(started.map(({ options }) => options[4])).size], [4, 4], 'neither a folder nor a place on the screen twice');
+  await assert.rejects(games.start(place, 'show.tscn', [], false), /4 games are running already/);
+  assert.equal(games.lines().length, 4);
+  await games.stop();
+  await until(() => !games.open, () => games.lines());
+  assert.match(games.lines().join(), /^Player \d ended with 0$/);
 });

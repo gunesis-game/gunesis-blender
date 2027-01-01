@@ -19,6 +19,10 @@ export class BlenderSession {
   #program: string | undefined;
   /** The folder with the newest add-ons, each in a folder of its own. */
   #addOns: string | undefined;
+  /** What is in it. */
+  #newest = '';
+  /** What Blender has now, or had last. */
+  #used = '';
   #running: StartedProgram | undefined;
   #starting = false;
   #file = '';
@@ -48,11 +52,16 @@ export class BlenderSession {
     if (began !== undefined) await this.#rescue(place, file ?? '', began);
   }
 
-  /** There is a new release. If Blender is open, it saves, ends and comes back with the same file. */
+  /**
+   * There is a new release. If its add-ons are others and Blender is open, it saves, ends and comes back with the same
+   * file. Not each time: saving a sample makes a release too, and that would begin again and again.
+   */
   async use(program: string, addOns: string): Promise<void> {
+    const newest = JSON.stringify(await this.#tree.describe(addOns));
     this.#program = program;
     this.#addOns = addOns;
-    this.#running?.send('restart');
+    this.#newest = newest;
+    if (this.#newest !== this.#used) this.#running?.send('restart');
   }
 
   /** Opens a file, or a new one. */
@@ -92,20 +101,22 @@ export class BlenderSession {
   }
 
   async #start(place: AppPlace, program: string, file: string | undefined): Promise<void> {
-    const own = join(place.workspace, 'blender'), temporary = this.#temporary(place), scripts = join(own, 'scripts', 'addons'), newest = this.#addOns!, began = Date.now();
+    const own = join(place.workspace, 'blender'), temporary = this.#temporary(place), scripts = join(own, 'scripts', 'addons'), began = Date.now();
     for (const folder of [temporary, place.files, join(own, 'config')]) await mkdir(folder, { recursive: true });
     // While Blender runs, Windows does not let anybody change a library that it uses. So it has a copy.
     await this.#tree.empty(scripts);
-    await this.#tree.copy(newest, scripts);
+    // Together, because another release can come while they are copied.
+    const newest = this.#used = this.#newest;
+    await this.#tree.copy(this.#addOns!, scripts);
     const addOns = [...new Set((await this.#tree.list(scripts)).filter((path) => path.includes('/')).map((path) => path.split('/')[0]!))];
     await this.#files.thin(this.#copies(place));
     await this.#opened(place).write({ file: file ?? '', began });
-    const options = JSON.stringify({ files: place.files, copies: this.#copies(place), addOns, new: file === undefined, tab: 'Gunesis' });
+    const options = JSON.stringify({ files: place.files, copies: this.#copies(place), addOns, new: file === undefined, file: file ?? '', tab: 'Gunesis' });
     this.#problem = undefined;
     this.#addresses = [];
     this.#file = file ?? '';
     let restart: string | undefined;
-    const running = this.#running = place.start(program, [...this.#before, ...file === undefined ? [] : [file], '--python-exit-code', '1', '--python', this.#script, '--', options], {
+    const running = this.#running = place.start(program, [...this.#before, '--python-exit-code', '1', '--python', this.#script, '--', options], {
       folder: place.files,
       window: true,
       environment: { BLENDER_USER_RESOURCES: own, TEMP: temporary, TMP: temporary, PYTHONDONTWRITEBYTECODE: '1', PYTHONNOUSERSITE: '1' },
@@ -118,11 +129,12 @@ export class BlenderSession {
     });
     place.log(`Blender was started${file === undefined ? '' : ` with ${basename(file)}`}`);
     void running.ended.then(async ({ code, output }) => {
-      this.#running = undefined;
       await this.#turn;
       // Otherwise Blender has crashed, or was ended by force.
       if (code === 0) await this.#opened(place).write({});
       else await this.#rescue(place, this.#file, began);
+      // Only now, because the next start writes into the same files.
+      this.#running = undefined;
       if (restart !== undefined) {
         place.log('Blender starts again with the new add-on');
         await this.start(place, restart);
@@ -136,7 +148,7 @@ export class BlenderSession {
       place.log(this.#problem);
     });
     // Another release can have come since the add-ons were copied.
-    if (this.#addOns !== newest) running.send('restart');
+    if (this.#newest !== newest) running.send('restart');
   }
 
   /** Each minute Blender saves what is open by itself. */

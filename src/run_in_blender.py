@@ -1,8 +1,9 @@
 """Runs inside Blender for as long as it is open, and connects it with the app that has started it.
 
-    blender [file] --python run_in_blender.py -- <the options as JSON>
+    blender --python run_in_blender.py -- <the options as JSON>
 
-- Switches on the add-ons that the app has put into Blender's own folder for them.
+- Switches on the add-ons that the app has put into Blender's own folder for them, and only then opens the file. The other
+  way round, Blender does not know yet what the add-ons have put into the file, and loses a part of it.
 - The app writes commands to the input of Blender, one in each line. When it closes the input, Blender keeps a copy of
   what is open and ends.
 - What the app has to know is written to the output, as JSON after a mark.
@@ -201,8 +202,17 @@ class Session:
                 self.app.tell(problem=f'The add-on "{name}" does not start')
         for moments in (bpy.app.handlers.load_post, bpy.app.handlers.save_post):
             moments.append(self.file_changed())
+        self.open()
         self.work.tell()
         bpy.app.timers.register(self.look, first_interval=0.2, persistent=True)
+
+    def open(self):
+        if self.new:
+            return
+        try:
+            bpy.ops.wm.open_mainfile(filepath=self.options["file"])
+        except RuntimeError as error:
+            self.app.tell(problem=f"The file could not be opened: {error}")
 
     @staticmethod
     def set_preferences():
