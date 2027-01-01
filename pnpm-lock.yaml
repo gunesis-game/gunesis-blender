@@ -1,0 +1,460 @@
+---
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    configDependencies:
+      '@gunesis-game/pnpm-plugin-gunesis-infra':
+        specifier: 0.6.0
+        version: 0.6.0
+    packageManagerDependencies:
+      pnpm:
+        specifier: 12.27.0
+        version: 12.27.0
+
+packages:
+
+  '@gunesis-game/pnpm-plugin-gunesis-infra@0.6.0':
+    resolution: {integrity: sha512-+0xwHIFIWlIVKbmHw7CwqbS3/3CPJ54XbhjWqDWKUlbuA7RFzVXmCOKPS+l00ZRF9Gz/L4ov1TXEpvmvoJtn9g==, tarball: https://npm.pkg.github.com/download/@gunesis-game/pnpm-plugin-gunesis-infra/0.6.0/e5813be5ae115469bc491894745b3278260fc5d3}
+
+  '@pnpm/exe.android-arm64@12.27.0':
+    resolution: {integrity: sha512-CTP1f+C7E1IENiB6hE7J4SHlGd/6dVXrHh3QdIeEqjv6AbDkeMaRyo0sgKv1eTRfz2aMrwAJEKQby9O+Lh7wYg==}
+    cpu: [arm64]
+    os: [android]
+
+  '@pnpm/exe.android-x64@12.27.0':
+    resolution: {integrity: sha512-8xVd9xi/WUmd9QAh7PQwfdDxQeVmNm6GnGq3MkgAbHEkXkKEq86SOLpKc15YhZBodeZDoetfF+4MmdSSQGdbjA==}
+    cpu: [x64]
+    os: [android]
+
+  '@pnpm/exe.darwin-arm64@12.27.0':
+    resolution: {integrity: sha512-sF+yohYk6yuNyjy7OLTpbBgEznZGgjlXKGUhcyWUcI5+kL8UoJeIUcZM+61KzU0FF9BxPRBj2/fW/nv7GL7RTw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@pnpm/exe.darwin-x64@12.27.0':
+    resolution: {integrity: sha512-5liw4i+tG0HXxWQM3j3+Ikkd3bRE9kFiRD9GFGfneLxOS5UpeS6eGAnRR2CeR2WyqHkg0UmmxgVpSaroFJxZpg==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@pnpm/exe.freebsd-x64@12.27.0':
+    resolution: {integrity: sha512-9NhvLl7cMKH+o/1jaoQoJkWZjpUObNawdZxvZZfYWS5GKKfqRwBszg4JqGkWwoFiXtsAIvFdps5r4kTiLeqaPA==}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@pnpm/exe.linux-arm64-musl@12.27.0':
+    resolution: {integrity: sha512-SZRf0B7od6TbmB/Sa5LL3A4GdrtIlHXHN2kiHY48QrADfpt0bHt5wfDJLQ1XOKZ8s/DVmNa1CwzvcA3GWMMUnA==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@pnpm/exe.linux-arm64@12.27.0':
+    resolution: {integrity: sha512-iBQitL8yHMgHSZq0hv0TLnceMl+Yk6WpbvPfuPFaRbIZb1NG6a7Hx+NXSYtea1N7fiLP7zIYeGU1CGSNTjKeJA==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-loong64@12.27.0':
+    resolution: {integrity: sha512-/MuvtVG5xWUHa7gnE9XajPuaY58Qo7Ryw28w9kT2MADSL1WK+AffaoM7Uul5elrvetG7W4E4sbh3FBJqSgLluQ==}
+    cpu: [loong64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-ppc64@12.27.0':
+    resolution: {integrity: sha512-Z4jeFaNKIFAnf+UrQGTx0LVTNJq/kzNX4grNPbNcMc+u0HnY9WOa73IjfnPkXV/t4EYNEONsehhp9RfodcGlnA==}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-riscv64@12.27.0':
+    resolution: {integrity: sha512-C47mYdNUjjCxYRm1wb70yziMw+1oJ2L6Ktiu5pLTT2qSUeq97jCd6tBUDOqf4bf++Hor/A+UloB4SorfecaYMA==}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-s390x@12.27.0':
+    resolution: {integrity: sha512-C5cKZGStfBH3D/C+uSKhx7ekvR8l8Vr0k9+vL3/D1K5VqV6J3pmYXSNQJuPi2jt0BIiLow2kas9ziQdQREUKQw==}
+    cpu: [s390x]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-x64-musl@12.27.0':
+    resolution: {integrity: sha512-/3CHpS4jVlJMAHU3CVFs3YBVVOS40ZCBvrNbfOfqY+KnCO+/pjFqBxzkjmIXVP+mtmd8eJMIsJt/wpea7qenwg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@pnpm/exe.linux-x64@12.27.0':
+    resolution: {integrity: sha512-snwNGnf2vyO+dcy01wHj7ePcGOXavm7QCGAhpzcfW1FLkmHN7a2M3LD2nQtQSrmbXmboB9+JkUDjqHk1xREAdw==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.netbsd-x64@12.27.0':
+    resolution: {integrity: sha512-qVL/MWB0cCeosqbEvGf8xxL4E9Kvpc1mHhuKfvVGLg1Y4H77N2hj8oi7biKkBXEUVKG1Il7FerC/nQbMG5jP+A==}
+    cpu: [x64]
+    os: [netbsd]
+
+  '@pnpm/exe.win32-arm64@12.27.0':
+    resolution: {integrity: sha512-63Ai49tKv37oqiGtvo1NPiUUVCOS3AkRzVzTO/IBMfs3etxLyLDsvzcr+uFKLj7H0jW+SqJ+yBm3sXuBVehcNg==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@pnpm/exe.win32-x64@12.27.0':
+    resolution: {integrity: sha512-prPtgpZREXg7idh2nxg1anL5zqFTO9vgIQ+j9hVkQ8ld2Kq0Za/znJtfGkOjPUn728mFMlKXPT3wCeBeORyEMw==}
+    cpu: [x64]
+    os: [win32]
+
+  pnpm@12.27.0:
+    resolution: {integrity: sha512-SaJ0zwzUs2dLTwPAifaGzXQ3CD019DkxRvkmLBs7t87eGHQ7hJtNKMSLaTlSWX6PWdoCEVxTFCtpHjjoUgiNBQ==}
+    engines: {node: '>=18'}
+    hasBin: true
+
+snapshots:
+
+  '@gunesis-game/pnpm-plugin-gunesis-infra@0.6.0': {}
+
+  '@pnpm/exe.android-arm64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.android-x64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.darwin-arm64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.darwin-x64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.freebsd-x64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.linux-arm64-musl@12.27.0':
+    optional: true
+
+  '@pnpm/exe.linux-arm64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.linux-loong64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.linux-ppc64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.linux-riscv64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.linux-s390x@12.27.0':
+    optional: true
+
+  '@pnpm/exe.linux-x64-musl@12.27.0':
+    optional: true
+
+  '@pnpm/exe.linux-x64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.netbsd-x64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.win32-arm64@12.27.0':
+    optional: true
+
+  '@pnpm/exe.win32-x64@12.27.0':
+    optional: true
+
+  pnpm@12.27.0:
+    optionalDependencies:
+      '@pnpm/exe.android-arm64': 12.27.0
+      '@pnpm/exe.android-x64': 12.27.0
+      '@pnpm/exe.darwin-arm64': 12.27.0
+      '@pnpm/exe.darwin-x64': 12.27.0
+      '@pnpm/exe.freebsd-x64': 12.27.0
+      '@pnpm/exe.linux-arm64': 12.27.0
+      '@pnpm/exe.linux-arm64-musl': 12.27.0
+      '@pnpm/exe.linux-loong64': 12.27.0
+      '@pnpm/exe.linux-ppc64': 12.27.0
+      '@pnpm/exe.linux-riscv64': 12.27.0
+      '@pnpm/exe.linux-s390x': 12.27.0
+      '@pnpm/exe.linux-x64': 12.27.0
+      '@pnpm/exe.linux-x64-musl': 12.27.0
+      '@pnpm/exe.netbsd-x64': 12.27.0
+      '@pnpm/exe.win32-arm64': 12.27.0
+      '@pnpm/exe.win32-x64': 12.27.0
+
+---
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+pnpmfileChecksum: sha256-26QWntUh+7UjReI1h9r5cujRQj6Jsm5SI2H1y7OOFyQ=
+
+importers:
+
+  .:
+    dependencies:
+      '@gunesis-game/blender':
+        specifier: 5.2.6-1
+        version: 5.2.6-1
+
+packages:
+
+  '@gunesis-game/blender-10@5.2.6-1':
+    resolution: {integrity: sha512-W+ex+Puy+OsGowHHATPF4QWoIrX/lrUxl4//3OU6nygsP2wJVz3wRaBs6ha8FoS8RGbueab5HWjEa4+/kjQBjQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-10/5.2.6-1/d25998d62a7cabcb9528302129075204fb5e3160}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-11@5.2.6-1':
+    resolution: {integrity: sha512-X9iBvdhIrXnHgZH2PmIhteY6NyHQbfdziKoWmLHgKuNRHOrNts7N2tOhCjiN4zk+tCEZ4tu+vbRzwLVWd9oBoA==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-11/5.2.6-1/b3ff0bb67d68b8a094d170527959a17c6eb9cc21}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-12@5.2.6-1':
+    resolution: {integrity: sha512-TyWiEipz+6DEnj8GzFyN2vEuEyub0uR4qUYohpXQux5L2fvvOSo5LPyKKoQkcHH4Pi5B75GW+Mn9POS4Be+Ziw==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-12/5.2.6-1/01bc5199be81a388141baf9c716f24198b990f91}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-13@5.2.6-1':
+    resolution: {integrity: sha512-NLHiSPIi0kmWtCWwck4dfKk3v17Irz6y3Wm+kiA8N4GNpqH6N1dwSsTsrEsmRz/e95Se1TK/D43CGKlan6QTKw==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-13/5.2.6-1/ca740c5bc7ac6c4f631d1f280ce6a79948badb1e}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-14@5.2.6-1':
+    resolution: {integrity: sha512-jfxbTwGEo3d4PrOR7GJw45puX/2Hwh0WlwL0CV9NVeikDqH0n+R8c70u7X8rjhEFJyHO37ohe3GBEUY/vZesbg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-14/5.2.6-1/43c1ab9050101c4f3013d0752132ccc2e2be3fcd}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-15@5.2.6-1':
+    resolution: {integrity: sha512-s66Uzx57jB92fBNk3Mjv9j32MdBaIt1yrOU5oIF+yCvxAZBY2x4wgsIqJehBFpiqDpE0hVo0ye3jM1JwvqIQWA==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-15/5.2.6-1/d54182ba270946d6b62b3808da0bb70df73d7b1f}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-16@5.2.6-1':
+    resolution: {integrity: sha512-8+I0sSDOvzzZNlU+aIMsC+79UvIUDaujwVI6gf+j6i8Vjoi3KvTyv4hVhqECKZ2jzt1nLUrrYhmxK6DyIxZT6g==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-16/5.2.6-1/36fa03ffae150b89e2c42f3ec50707f01f31ae5b}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-17@5.2.6-1':
+    resolution: {integrity: sha512-CGmQmFvNtF8TcmHEPAG/qP01OVaQ1S3ALIvk1pUTmeykLLXEVub+lNDoeRHEzhZUGoeTlRuJOT0p/0fpj8Z6CQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-17/5.2.6-1/3c79813545a249075e68f48c209fdfa27c852c6a}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-18@5.2.6-1':
+    resolution: {integrity: sha512-/t4UawjABu8b1gIp42DuIjFBuCBNodh4PpmVBwo+mpH20g+4h+7LDwm8Ey7tONPIE/QMJ1MC0MGx/YK/5s7xSg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-18/5.2.6-1/31766a616efa8f092b40caef40972a26731b0bc4}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-19@5.2.6-1':
+    resolution: {integrity: sha512-pzIm6kjSu1rlidynedCPEaPYT+MKmdsrdu7yLquQ+qSHjsuHQrWnwgit/q4aWXZPzl7Gz12mYLLyOSDFAt/j5w==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-19/5.2.6-1/dbd8db786d5d09619f4ef89ed2deb6b69bf84738}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-1@5.2.6-1':
+    resolution: {integrity: sha512-gIJGrtgz04l+65MkuAlHcNvTjNsPkzLBCUq4ZuAqPDtAPqFkIzddkD40c7WpjEAlycU0uXRQ/PJotmiC+ODH2Q==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-1/5.2.6-1/1c3ebc2c2d717fc6663d36d40f6d99bc6f94a354}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-20@5.2.6-1':
+    resolution: {integrity: sha512-Gw4W8ssMLfhpbxsyPgN1moM9K0gVEJgxyMMKH7s909h7G4S0dPIVgHbNtvXx4yiYfaPZq1PFnN6G99pRI1Eyew==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-20/5.2.6-1/61e330b90d86d313ab3c9d484ab6812a664ef5bd}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-21@5.2.6-1':
+    resolution: {integrity: sha512-mArOdiEASAS9BQH/umdv91m+c7e2OaXHcUrug5sWiGP1YKU/SkVqHmpaJeALMWqBbOPW42ndLX6U1JdpNrTkmA==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-21/5.2.6-1/dcc94770a00f58c48c26142f1c700e8ad4f6db97}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-22@5.2.6-1':
+    resolution: {integrity: sha512-3E9RyE4BqpTSH9P3eFUAAHEEZsDwJe+glS89qEUezPxoTVcUOh7dj2qscn03NUHsMh6OJPnB4NkM5rdFUt5rBw==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-22/5.2.6-1/76f44a5fd1087bafa083ff9f84f0d5f0ee13297f}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-23@5.2.6-1':
+    resolution: {integrity: sha512-dOF2ybhnSn46rlStcX2dAyWE6HCwTFxv7K8pS+eWjPb8pYS/xgf+1XRXnvOpV+bIvv97WTd67es7TRTTwMrCmw==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-23/5.2.6-1/5c2ef9fed506b6c660b9e59719fa5c145c0df446}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-24@5.2.6-1':
+    resolution: {integrity: sha512-ZJLPIVMJLAjPD4/X/B/Vg7czYuO6Mbakbiy/jbJWDlXLmUs2D7xmKtKwpXBeES2aeAUjlJAh+pw6tymPjVQwBA==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-24/5.2.6-1/4a8738704dcb5e3ea289c6839dd2b43f30903072}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-25@5.2.6-1':
+    resolution: {integrity: sha512-uEKGI0cxmid+hXspzSG7aHAVOSNyuXzuNasG0UlZWTLGnrGxUwpoAAbe4a1b9+pZ6/CqmgKSW5TK9/jPUifaPQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-25/5.2.6-1/920965ed3563de665a8a0cf84d4a8580f59872ad}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-26@5.2.6-1':
+    resolution: {integrity: sha512-q4/Rj4dnXE71dukyU08l7Td7m+PTY2KBhLIavzp7LVt48T6yYHNoNrlZmFK0D7UcDdzPijWeomaThzsOWE8tLQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-26/5.2.6-1/db94ed9f1fc8cd033934b16c3951c8a207c8b424}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-27@5.2.6-1':
+    resolution: {integrity: sha512-nGt3vO3oJ/q14x0IjPhK9dC8GZ/ckjqlV8DdTam0X9W2BV72LEIH6gWBA0M1AQ4P5l7d0T5rFvh1cK1lnU0K3A==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-27/5.2.6-1/da57f3f3939ee8a2f429144f6ac53596c24e5d4b}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-28@5.2.6-1':
+    resolution: {integrity: sha512-iJIizb5pDrctBktmu3aLiFcWMFfVjWlfOi+Oi2zxY4F7nNritrtD8m79xEroPpjcLAyubSzY9ZxAINP6oC4JRw==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-28/5.2.6-1/ab58892f38218669626dab214299e1671a6d8874}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-29@5.2.6-1':
+    resolution: {integrity: sha512-N70lb/12bQGu9jTGo4uPhkXirFCf/UEz3QVMsUS8pfWrX3FD2OLku5rWqIUNXJIlCoI0EAf4QklsRsN5uwEXOg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-29/5.2.6-1/0a7c96e62bbbacaccd8ec83de6e2f875cfbc2e30}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-2@5.2.6-1':
+    resolution: {integrity: sha512-7HqgOqh6fv1UNSKQQJC5j00pNBbyqVzyAc+FXwRorjqmDNvoAZogJe0i8DLbZJrHvQNoM3AWgU4l4bY7gdBxAg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-2/5.2.6-1/cf3518db9e33231cc17dfd5c09f8460773018da9}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-30@5.2.6-1':
+    resolution: {integrity: sha512-q9brwC8Q6KiSky6t24Oejl5xnvbfkjkksv/gy4NMERLGrg06ZnLySNR8/mj7wQLdsz/6j1jikWgWUUhfykXqdg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-30/5.2.6-1/e6213b2d917a644e9bf00a63affc572a861cb1c2}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-31@5.2.6-1':
+    resolution: {integrity: sha512-mxKhLzhYillZprDxalyq86rrSIpZrKDU/eCwopXVu+SdiN52kEmItKwcpR660S/FhkJR48JJ7Sj/Vqz9ntUdmw==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-31/5.2.6-1/069cca1f69b6e7bd8d2131810bda41233de1f2b9}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-3@5.2.6-1':
+    resolution: {integrity: sha512-3n1kYyr8pmrCwNmqazNAb2z2vTwtQG0Y111qrKuTKyXviRLIeJlsNkqFXgu1fz7r3qybBFo1z4DFTFHxQLhT6w==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-3/5.2.6-1/a1e43a7fce653c646574a6ac973ffc490e783e56}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-4@5.2.6-1':
+    resolution: {integrity: sha512-iWdul2HwbgDr0nfcegKC61XXhAC7TWo9zxIRBIenN3HNyZ7fPxbg4tisdoasbfgL+JuRuZBNv3abuJJ7oh7lmA==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-4/5.2.6-1/69f0a5b2afda1904124ff8617c8869605c09c5d0}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-5@5.2.6-1':
+    resolution: {integrity: sha512-JeCOhE90Goq6MLvhfaOPZr7jtiIfQBJUupfVXU/Fzq21T/1AL9XLiwZvZX75A8Z6MvgzOHV5BKaznbnrcmohDQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-5/5.2.6-1/2c827cda2bdab40a2f0fdb0b77df2ce3790527d5}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-6@5.2.6-1':
+    resolution: {integrity: sha512-Ybg/In9w2trVXXKH/Ap92TnMAEyIhCrtxHpR74yf36fRwdo8EwvvKk4Px5BmHyJ3OyA18y6NVm2QYAxW+bcakg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-6/5.2.6-1/1586130e59604fc70cf758287b0537f6439d79e0}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-7@5.2.6-1':
+    resolution: {integrity: sha512-i+zC1zGt16XyXTAMUNQtJO1+bngfYd2ewTs/rxRpdxVj84xPTE6DsyYwevHI9F59DXNvC/DTNViGifhzmTdFPQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-7/5.2.6-1/572659dc2dbf783018c9a1024b6d3bf565e91683}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-8@5.2.6-1':
+    resolution: {integrity: sha512-bwFdp/IYgK0KW61a3/FmNshShq4JE6PtHPi5r47vumtUYb1Fa+7l6TVs7BUJj5ncuJT1iS+YGOSPTBaGCWj7Tg==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-8/5.2.6-1/4547e94e7b8b04ef301d2a62ddea235f1c8f182d}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender-9@5.2.6-1':
+    resolution: {integrity: sha512-snzI9H4ts7NTANdieJiFx0Ib+6upkmQBXy70mgwDO8SJ7G90ceF6uOUnjzfg+bV028EailISXCrD0zKyBf+EUQ==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender-9/5.2.6-1/ebb13e50619a6b86e4948d66fe25f8d76997a551}
+    cpu: [x64]
+    os: [win32]
+
+  '@gunesis-game/blender@5.2.6-1':
+    resolution: {integrity: sha512-0Bst9LadjNrqQVxBBeh3y9SeoXtLXU3A3jB+qD2lG6vwVghS3svYWAaOSJ1VeULqTnG0WXxHu5wcSIWITFBurA==, tarball: https://npm.pkg.github.com/download/@gunesis-game/blender/5.2.6-1/e21c9248dc71ec6220ac9dde6da9888b288d2f6d}
+    cpu: [x64]
+    os: [win32]
+
+snapshots:
+
+  '@gunesis-game/blender-10@5.2.6-1': {}
+
+  '@gunesis-game/blender-11@5.2.6-1': {}
+
+  '@gunesis-game/blender-12@5.2.6-1': {}
+
+  '@gunesis-game/blender-13@5.2.6-1': {}
+
+  '@gunesis-game/blender-14@5.2.6-1': {}
+
+  '@gunesis-game/blender-15@5.2.6-1': {}
+
+  '@gunesis-game/blender-16@5.2.6-1': {}
+
+  '@gunesis-game/blender-17@5.2.6-1': {}
+
+  '@gunesis-game/blender-18@5.2.6-1': {}
+
+  '@gunesis-game/blender-19@5.2.6-1': {}
+
+  '@gunesis-game/blender-1@5.2.6-1': {}
+
+  '@gunesis-game/blender-20@5.2.6-1': {}
+
+  '@gunesis-game/blender-21@5.2.6-1': {}
+
+  '@gunesis-game/blender-22@5.2.6-1': {}
+
+  '@gunesis-game/blender-23@5.2.6-1': {}
+
+  '@gunesis-game/blender-24@5.2.6-1': {}
+
+  '@gunesis-game/blender-25@5.2.6-1': {}
+
+  '@gunesis-game/blender-26@5.2.6-1': {}
+
+  '@gunesis-game/blender-27@5.2.6-1': {}
+
+  '@gunesis-game/blender-28@5.2.6-1': {}
+
+  '@gunesis-game/blender-29@5.2.6-1': {}
+
+  '@gunesis-game/blender-2@5.2.6-1': {}
+
+  '@gunesis-game/blender-30@5.2.6-1': {}
+
+  '@gunesis-game/blender-31@5.2.6-1': {}
+
+  '@gunesis-game/blender-3@5.2.6-1': {}
+
+  '@gunesis-game/blender-4@5.2.6-1': {}
+
+  '@gunesis-game/blender-5@5.2.6-1': {}
+
+  '@gunesis-game/blender-6@5.2.6-1': {}
+
+  '@gunesis-game/blender-7@5.2.6-1': {}
+
+  '@gunesis-game/blender-8@5.2.6-1': {}
+
+  '@gunesis-game/blender-9@5.2.6-1': {}
+
+  '@gunesis-game/blender@5.2.6-1':
+    dependencies:
+      '@gunesis-game/blender-1': 5.2.6-1
+      '@gunesis-game/blender-10': 5.2.6-1
+      '@gunesis-game/blender-11': 5.2.6-1
+      '@gunesis-game/blender-12': 5.2.6-1
+      '@gunesis-game/blender-13': 5.2.6-1
+      '@gunesis-game/blender-14': 5.2.6-1
+      '@gunesis-game/blender-15': 5.2.6-1
+      '@gunesis-game/blender-16': 5.2.6-1
+      '@gunesis-game/blender-17': 5.2.6-1
+      '@gunesis-game/blender-18': 5.2.6-1
+      '@gunesis-game/blender-19': 5.2.6-1
+      '@gunesis-game/blender-2': 5.2.6-1
+      '@gunesis-game/blender-20': 5.2.6-1
+      '@gunesis-game/blender-21': 5.2.6-1
+      '@gunesis-game/blender-22': 5.2.6-1
+      '@gunesis-game/blender-23': 5.2.6-1
+      '@gunesis-game/blender-24': 5.2.6-1
+      '@gunesis-game/blender-25': 5.2.6-1
+      '@gunesis-game/blender-26': 5.2.6-1
+      '@gunesis-game/blender-27': 5.2.6-1
+      '@gunesis-game/blender-28': 5.2.6-1
+      '@gunesis-game/blender-29': 5.2.6-1
+      '@gunesis-game/blender-3': 5.2.6-1
+      '@gunesis-game/blender-30': 5.2.6-1
+      '@gunesis-game/blender-31': 5.2.6-1
+      '@gunesis-game/blender-4': 5.2.6-1
+      '@gunesis-game/blender-5': 5.2.6-1
+      '@gunesis-game/blender-6': 5.2.6-1
+      '@gunesis-game/blender-7': 5.2.6-1
+      '@gunesis-game/blender-8': 5.2.6-1
+      '@gunesis-game/blender-9': 5.2.6-1
