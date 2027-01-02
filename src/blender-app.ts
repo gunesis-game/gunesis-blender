@@ -1,5 +1,5 @@
 import { copyFile, mkdir } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import type { AppPlace } from '../config/gunesis/app-place.ts';
 import type { AppRequest } from '../config/gunesis/app-request.ts';
 import { BlenderBuilder } from '../config/gunesis/blender-builder.ts';
@@ -16,6 +16,7 @@ import { SourceFolders } from '../config/gunesis/source-folders.ts';
 import { BlendFiles } from './blend-files.ts';
 import { BlenderSession } from './blender-session.ts';
 import { ExportedFiles } from './exported-files.ts';
+import { GameFolders } from './game-folders.ts';
 import { GameStarter } from './game-starter.ts';
 import { SampleExporter } from './sample-exporter.ts';
 
@@ -45,9 +46,10 @@ export class BlenderApp implements ProjectApp {
   readonly #files = new BlendFiles(this.#tree, 20);
   readonly #session = new BlenderSession(this.#tree, this.#files, join(import.meta.dirname, 'run_in_blender.py'));
   readonly #exported = new ExportedFiles(this.#tree, this.ignores, 'samples/', 'content');
+  readonly #folders = new GameFolders();
   readonly #game = new GameStarter('godot.exe', 'gunesis-shard-manager', this.#certificate);
   /** So many files have a button. Blender itself can open all. */
-  readonly #shown = 12;
+  readonly #shown = 24;
   /** Whether the manager for tests was started and not ended yet. */
   #testing = false;
 
@@ -85,8 +87,8 @@ export class BlenderApp implements ProjectApp {
 
   /**
    * `new` opens a new file, `copy` the last one that nobody has saved, and `open <path>` one in the app's folder.
-   * `show <path>` shows an exported file by itself, `play <path>` starts one more game in an exported level, and `stop`
-   * ends all games.
+   * `show <path>` shows an exported file by itself. `play <path>` starts one more game in an exported level, and
+   * `game <folder>` at the start menu of a folder. `stop` ends all games.
    */
   async answer({ kind, name }: AppRequest, place: AppPlace): Promise<unknown> {
     if (kind !== 'command') throw new Error(`there is no ${kind} "${name}"`);
@@ -95,23 +97,28 @@ export class BlenderApp implements ProjectApp {
     // It can take longer than whoever asked waits.
     else if (name === 'stop') void this.#game.stop();
     else {
-      const [, what, path] = /^(open|show|play) (.+)$/.exec(name) ?? [];
+      const [, what, path] = /^(open|show|play|game) (.+)$/.exec(name) ?? [];
       if (what === 'open' && (await this.#files.list(place.files)).includes(path!)) {
         await this.#session.start(place, join(place.files, path!));
         return {};
       }
-      const file = what === 'open' ? undefined : (await this.#exported.list(place)).find((one) => one.path === path);
+      const exported = what === 'open' ? [] : await this.#exported.list(place);
+      if (what === 'game') {
+        const folder = this.#folders.list(exported).find((one) => one.path === path);
+        if (folder === undefined) throw new Error('there is no such game');
+        return { player: await this.#game.start(place, [`--folder=${this.#slashes(folder.place)}`], true) };
+      }
+      const file = exported.find((one) => one.path === path);
       if (file === undefined) throw new Error('there is no such file');
-      const at = file.place.replaceAll('\\', '/');
-      if (what === 'show') return { player: await this.#game.start(place, 'show.tscn', [`--show=${at}`], false) };
+      if (what === 'show') return { player: await this.#game.start(place, [`--show=${this.#slashes(file.place)}`], false) };
       if (file.kind !== 'level') throw new Error('this file is no level');
-      return { player: await this.#game.start(place, 'level.tscn', [`--level=${at}`], true) };
+      return { player: await this.#game.start(place, [`--folder=${this.#slashes(dirname(file.place))}`, `--level=${basename(file.place, '.glb')}`], true) };
     }
     return {};
   }
 
   async page(place: AppPlace): Promise<readonly PagePart[]> {
-    const exported = (await this.#exported.list(place)).slice(0, this.#shown);
+    const all = await this.#exported.list(place), exported = all.slice(0, this.#shown), games = this.#folders.list(all);
     return [
       ...await this.#blender(place),
       {
@@ -119,8 +126,17 @@ export class BlenderApp implements ProjectApp {
         lines: exported.length > 0 ? exported.map(({ path, exported: time }) => `${path}, exported ${time.toLocaleString('en-GB')}`) : ['Nothing was exported yet. In Blender, "Export for the game" is in the tab "Gunesis" at the side of the 3D view.'],
         buttons: exported.flatMap(({ path, kind }) => [{ label: `Show ${path}`, command: `show ${path}` }, ...kind === 'level' ? [{ label: `Play ${path}`, command: `play ${path}` }] : []]),
       },
-      { title: 'Games', lines: this.#game.lines(), buttons: this.#game.open ? [{ label: 'Stop all', command: 'stop' }] : [] },
+      {
+        title: 'Games',
+        lines: [...this.#game.lines(), ...games.flatMap(({ remarks }) => remarks)],
+        buttons: [...games.slice(0, this.#shown).map(({ path }) => ({ label: `Play the game in ${path === '.' ? 'the main folder' : path}`, command: `game ${path}` })), ...this.#game.open ? [{ label: 'Stop all', command: 'stop' }] : []],
+      },
     ];
+  }
+
+  /** As Godot writes paths. */
+  #slashes(path: string): string {
+    return path.replaceAll('\\', '/');
   }
 
   /**

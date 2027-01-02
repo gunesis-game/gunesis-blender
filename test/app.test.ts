@@ -18,6 +18,7 @@ import { BlenderApp } from '../src/blender-app.ts';
 import { BlendFiles } from '../src/blend-files.ts';
 import { BlenderSession } from '../src/blender-session.ts';
 import { ExportedFiles } from '../src/exported-files.ts';
+import { GameFolders } from '../src/game-folders.ts';
 import { GameStarter } from '../src/game-starter.ts';
 import { SampleExporter } from '../src/sample-exporter.ts';
 
@@ -330,6 +331,14 @@ test('what was exported is found with its kind, and the sample comes from the re
   assert.deepEqual((await found())[0], ['new.glb', 'effect', false]);
 });
 
+test('a folder with levels and a start menu is a game', async () => {
+  const file = (path: string, kind: string, opens = '') => ({ path, place: join('C:/made', path), exported: new Date(0), kind, opens });
+  const level = file('one/level.glb', 'level'), start = file('one/start.glb', 'menu', 'start');
+  const names = (...files: ReturnType<typeof file>[]) => new GameFolders().list(files).map(({ path, remarks }) => [path, remarks]);
+  assert.deepEqual(names(level, start, file('two/start.glb', 'menu', 'start'), file('three/level.glb', 'level')), [['one', []]]);
+  assert.match(String(names(level, start, file('one/another.glb', 'menu', 'start'))), /one\/start\.glb never opens by itself, because one\/another\.glb/);
+});
+
 test('up to four games run at once, each with a place of their own', async (t) => {
   const dir = await folder(t), started: { program: string; options: readonly string[]; own: string; end: () => void }[] = [], asked: unknown[] = [], log: string[] = [];
   let release: string | undefined, answer: unknown = {};
@@ -344,20 +353,20 @@ test('up to four games run at once, each with a place of their own', async (t) =
     },
   } as unknown as AppPlace;
   const games = new GameStarter('godot.exe', 'manager', 'development/certificate');
-  await assert.rejects(games.start(place, 'show.tscn', [], false), /no release yet/);
+  await assert.rejects(games.start(place, [], false), /no release yet/);
   release = join(dir, 'release');
-  await assert.rejects(games.start(place, 'show.tscn', [], false), /has no show\.tscn/);
-  await write(dir, { 'files/game/show.tscn': '', 'files/game/level.tscn': '' });
-  await games.start(place, 'show.tscn', ['--show=C:/a.glb'], false);
+  await assert.rejects(games.start(place, [], false), /has no project\.godot/);
+  await write(dir, { 'files/game/project.godot': '' });
+  await games.start(place, ['--show=C:/a.glb'], false);
   assert.deepEqual(asked, [], 'a file by itself needs no manager');
-  assert.deepEqual([started[0]!.program, started[0]!.options], [join(release, 'godot.exe'), ['--path', join(dir, 'files/game'), 'res://show.tscn', '--position', '8,40', '--', '--show=C:/a.glb', '--player=player 1']]);
-  await assert.rejects(games.start(place, 'level.tscn', [], true), /did not say where the manager is/);
+  assert.deepEqual([started[0]!.program, started[0]!.options], [join(release, 'godot.exe'), ['--path', join(dir, 'files/game'), '--position', '8,40', '--', '--show=C:/a.glb', '--player=player 1']]);
+  await assert.rejects(games.start(place, [], true), /did not say where the manager is/);
   answer = { address: '127.0.0.1:2' };
-  const players = await Promise.all([1, 2, 3].map(() => games.start(place, 'level.tscn', ['--level=C:/b.glb'], true)));
+  const players = await Promise.all([1, 2, 3].map(() => games.start(place, ['--level=C:/b.glb'], true)));
   assert.deepEqual(players.sort(), [2, 3, 4]);
-  assert.deepEqual(started[1]!.options.slice(6, 9), ['--level=C:/b.glb', '--manager=127.0.0.1:2', `--certificate=${join(release, 'development/certificate')}`]);
-  assert.deepEqual([new Set(started.map(({ own }) => own)).size, new Set(started.map(({ options }) => options[4])).size], [4, 4], 'neither a folder nor a place on the screen twice');
-  await assert.rejects(games.start(place, 'show.tscn', [], false), /4 games are running already/);
+  assert.deepEqual(started[1]!.options.slice(5, 8), ['--level=C:/b.glb', '--manager=127.0.0.1:2', `--certificate=${join(release, 'development/certificate')}`]);
+  assert.deepEqual([new Set(started.map(({ own }) => own)).size, new Set(started.map(({ options }) => options[3])).size], [4, 4], 'neither a folder nor a place on the screen twice');
+  await assert.rejects(games.start(place, [], false), /4 games are running already/);
   assert.equal(games.lines().length, 4);
   await games.stop();
   await until(() => !games.open, () => games.lines());

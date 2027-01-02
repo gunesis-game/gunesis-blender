@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { AppPlace } from '../config/gunesis/app-place.ts';
 import type { StartedProgram } from '../config/gunesis/started-program.ts';
 
-/** Starts the engine of the release with a scene, up to a few times at once, as if several players had one each. */
+/** Starts the engine of the release with the project in `game`, up to a few times at once, as if several players had one each. */
 export class GameStarter {
   readonly #program: string;
   /** The app that knows where games meet. */
@@ -24,12 +24,15 @@ export class GameStarter {
     this.#certificate = certificate;
   }
 
-  /** `meets` says whether this game is to meet others, and so has to know where. */
-  async start(place: AppPlace, scene: string, words: readonly string[], meets: boolean): Promise<number> {
+  /**
+   * `words` say what is wanted. Which scene does it is up to the project. `meets` says whether this game is to meet others,
+   * and so has to know where.
+   */
+  async start(place: AppPlace, words: readonly string[], meets: boolean): Promise<number> {
     const release = await place.release();
     if (release === undefined) throw new Error('there is no release yet');
     const game = join(place.files, 'game');
-    if (!existsSync(join(game, scene))) throw new Error(`the folder "game" of the app's files has no ${scene}`);
+    if (!existsSync(join(game, 'project.godot'))) throw new Error('the folder "game" of the app\'s files has no project.godot');
     // Godot keeps settings and shaders where Windows says. Each player gets a place in the app's folder instead.
     const folder = (player: number, ...inside: string[]): string => join(place.workspace, 'players', String(player), ...inside);
     for (const player of this.#players) await mkdir(folder(player, 'temporary'), { recursive: true });
@@ -38,7 +41,7 @@ export class GameStarter {
     const player = this.#players.find((number) => !this.#running.has(number));
     if (player === undefined) throw new Error(`${this.#players.length} games are running already`);
     const own = folder(player), temporary = folder(player, 'temporary');
-    const program = place.start(join(release, this.#program), ['--path', game, `res://${scene}`, '--position', this.#places[player - 1]!, '--', ...words, ...meeting, `--player=player ${player}`], { window: true, environment: { APPDATA: own, LOCALAPPDATA: own, PROGRAMDATA: own, TEMP: temporary, TMP: temporary } });
+    const program = place.start(join(release, this.#program), ['--path', game, '--position', this.#places[player - 1]!, '--', ...words, ...meeting, `--player=player ${player}`], { window: true, environment: { APPDATA: own, LOCALAPPDATA: own, PROGRAMDATA: own, TEMP: temporary, TMP: temporary } });
     this.#running.set(player, program);
     void program.ended.then(({ code, output }) => this.#ending(player, code, output), (error: Error) => `Player ${player} could not be started: ${error.message}`).then((line) => {
       this.#running.delete(player);
