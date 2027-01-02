@@ -18,7 +18,7 @@ export class ExportedFiles {
   readonly #content: string;
   /** What each file says about itself, with the time and size that it had then. */
   readonly #known = new Map<string, { state: string; description: FileDescription }>();
-  readonly #nothing: FileDescription = { kind: '', opens: '' };
+  readonly #nothing: FileDescription = { kind: '', opens: '', steps: false };
 
   constructor(tree: FileTree, ignored: readonly string[], sample: string, content: string) {
     this.#tree = tree;
@@ -59,8 +59,8 @@ export class ExportedFiles {
     const { buffer: start } = await file.read(Buffer.alloc(20), 0, 20, 0);
     if (start.toString('latin1', 0, 4) !== 'glTF') return this.#nothing;
     const size = Math.min(start.readUInt32LE(12), (await file.stat()).size), { buffer: text } = await file.read(Buffer.alloc(size), 0, size, 20);
-    const { kind, objects }: { kind?: unknown; objects?: readonly { meaning?: unknown; settings?: { opens?: unknown } }[] } = JSON.parse(text.toString('utf8')).extras?.gunesis ?? {};
+    const { kind, objects }: { kind?: unknown; objects?: readonly { meaning?: unknown; settings?: { opens?: unknown; step?: unknown } }[] } = JSON.parse(text.toString('utf8')).extras?.gunesis ?? {};
     const opens = objects?.find(({ meaning }) => meaning === 'base.screen')?.settings?.opens;
-    return { kind: typeof kind === 'string' ? kind : '', opens: typeof opens === 'string' && opens !== 'never' ? opens : '' };
+    return { kind: typeof kind === 'string' ? kind : '', opens: typeof opens === 'string' && opens !== 'never' ? opens : '', steps: objects?.some(({ settings }) => typeof settings?.step === 'number' && settings.step > 0) ?? false };
   }
 }

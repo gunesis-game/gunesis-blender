@@ -50,6 +50,8 @@ export class BlenderApp implements ProjectApp {
   readonly #game = new GameStarter('godot.exe', 'gunesis-shard-manager', this.#certificate);
   /** So many files have a button. Blender itself can open all. */
   readonly #shown = 24;
+  /** In seconds. After that a game that plays by itself ends. Whoever watches can end it at any time. */
+  readonly #longest = 600;
   /** Whether the manager for tests was started and not ended yet. */
   #testing = false;
 
@@ -88,7 +90,7 @@ export class BlenderApp implements ProjectApp {
   /**
    * `new` opens a new file, `copy` the last one that nobody has saved, and `open <path>` one in the app's folder.
    * `show <path>` shows an exported file by itself. `play <path>` starts one more game in an exported level, and
-   * `game <folder>` at the start menu of a folder. `stop` ends all games.
+   * `game <folder>` at the start menu of a folder. With `watch <path>` the game plays a level by itself. `stop` ends all games.
    */
   async answer({ kind, name }: AppRequest, place: AppPlace): Promise<unknown> {
     if (kind !== 'command') throw new Error(`there is no ${kind} "${name}"`);
@@ -97,7 +99,7 @@ export class BlenderApp implements ProjectApp {
     // It can take longer than whoever asked waits.
     else if (name === 'stop') void this.#game.stop();
     else {
-      const [, what, path] = /^(open|show|play|game) (.+)$/.exec(name) ?? [];
+      const [, what, path] = /^(open|show|play|watch|game) (.+)$/.exec(name) ?? [];
       if (what === 'open' && (await this.#files.list(place.files)).includes(path!)) {
         await this.#session.start(place, join(place.files, path!));
         return {};
@@ -112,7 +114,12 @@ export class BlenderApp implements ProjectApp {
       if (file === undefined) throw new Error('there is no such file');
       if (what === 'show') return { player: await this.#game.start(place, [`--show=${this.#slashes(file.place)}`], false) };
       if (file.kind !== 'level') throw new Error('this file is no level');
-      return { player: await this.#game.start(place, [`--folder=${this.#slashes(dirname(file.place))}`, `--level=${basename(file.place, '.glb')}`], true) };
+      const folder = `--folder=${this.#slashes(dirname(file.place))}`, level = basename(file.place, '.glb');
+      if (what === 'watch') {
+        if (!file.steps) throw new Error('nothing in this level says in which order it is played');
+        return { player: await this.#game.start(place, [folder, `--plays-itself=${level}`, `--longest=${this.#longest}`], true, true) };
+      }
+      return { player: await this.#game.start(place, [folder, `--level=${level}`], true) };
     }
     return {};
   }
@@ -124,7 +131,7 @@ export class BlenderApp implements ProjectApp {
       {
         title: 'Exported for the game',
         lines: exported.length > 0 ? exported.map(({ path, exported: time }) => `${path}, exported ${time.toLocaleString('en-GB')}`) : ['Nothing was exported yet. In Blender, "Export for the game" is in the tab "Gunesis" at the side of the 3D view.'],
-        buttons: exported.flatMap(({ path, kind }) => [{ label: `Show ${path}`, command: `show ${path}` }, ...kind === 'level' ? [{ label: `Play ${path}`, command: `play ${path}` }] : []]),
+        buttons: exported.flatMap(({ path, kind, steps }) => [{ label: `Show ${path}`, command: `show ${path}` }, ...kind === 'level' ? [{ label: `Play ${path}`, command: `play ${path}` }] : [], ...kind === 'level' && steps ? [{ label: `Watch ${path}`, command: `watch ${path}` }] : []]),
       },
       {
         title: 'Games',

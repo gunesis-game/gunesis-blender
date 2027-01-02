@@ -27,13 +27,13 @@ In the options of a test, `{release}/content/samples/` has what was exported, an
 
 - **The page opens Blender,** with a new file or with one of the folder. One Blender at a time.
 - **If a new release has another add-on, Blender saves the file, closes, and comes back with the same file.** So it never checks by old rules. Blender waits until a picture that it calculates is finished. If the file cannot be saved, it stays open, and the page says why.
-- **What is exported can be seen at once.** The button "Export for the game" makes a `.glb` file beside the Blender file. On the page, "Show" opens a game that shows only this file, and again after each export. "Play" starts one more game in a level. A folder with levels and a menu that opens at the start also has "Play the game in …", which begins with that menu. Up to four run at once, and those with the same level meet on a shard.
+- **What is exported can be seen at once.** The button "Export for the game" makes a `.glb` file beside the Blender file. On the page, "Show" opens a game that shows only this file, and again after each export. "Play" starts one more game in a level. A folder with levels and a menu that opens at the start also has "Play the game in …", which begins with that menu. If the objects of a level say in which order they are needed, "Watch" lets the game play it by itself, and the page says how that ended. Up to four run at once, and those with the same level meet on a shard.
 - **When Blender has to end, a copy of what was open is kept,** such as for an update of the app. It is not saved into the file, because nobody asked for that. The page offers to open the copy. After a crash it offers what Blender had saved by itself, at most a minute before.
 - **Blender opens no other programs,** because the launcher would end it for that. The page shows the address of a web page or folder that somebody wanted to open.
 
 This Blender has settings of its own, apart from a Blender that is installed on the PC.
 
-For this, the app starts the project in `game/` with its main scene, and says what is wanted: `--show=` with the path of a file, or `--folder=` with the path of a folder, and also `--level=` with the name of a level in it. Which scene does it is up to the project, so scenes can change without a new version of this app. To play, it also gets the same options as in the README of `gunesis-godot` for the place where games meet.
+For this, the app starts the project in `game/` with its main scene, and says what is wanted: `--show=` with the path of a file, or `--folder=` with the path of a folder, and also `--level=` with the name of a level in it, or `--plays-itself=` with that name and `--longest=` with the most seconds that this may take. Which scene does it is up to the project, so scenes can change without a new version of this app. To play, it also gets the same options as in the README of `gunesis-godot` for the place where games meet.
 
 ## Work on the app
 

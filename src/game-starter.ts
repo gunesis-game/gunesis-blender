@@ -26,9 +26,9 @@ export class GameStarter {
 
   /**
    * `words` say what is wanted. Which scene does it is up to the project. `meets` says whether this game is to meet others,
-   * and so has to know where.
+   * and so has to know where. `watched` says that nobody plays it, so that what it says at the end matters also if all is well.
    */
-  async start(place: AppPlace, words: readonly string[], meets: boolean): Promise<number> {
+  async start(place: AppPlace, words: readonly string[], meets: boolean, watched = false): Promise<number> {
     const release = await place.release();
     if (release === undefined) throw new Error('there is no release yet');
     const game = join(place.files, 'game');
@@ -43,7 +43,7 @@ export class GameStarter {
     const own = folder(player), temporary = folder(player, 'temporary');
     const program = place.start(join(release, this.#program), ['--path', game, '--position', this.#places[player - 1]!, '--', ...words, ...meeting, `--player=player ${player}`], { window: true, environment: { APPDATA: own, LOCALAPPDATA: own, PROGRAMDATA: own, TEMP: temporary, TMP: temporary } });
     this.#running.set(player, program);
-    void program.ended.then(({ code, output }) => this.#ending(player, code, output), (error: Error) => `Player ${player} could not be started: ${error.message}`).then((line) => {
+    void program.ended.then(({ code, output }) => this.#ending(player, code, output, watched), (error: Error) => `Player ${player} could not be started: ${error.message}`).then((line) => {
       this.#running.delete(player);
       this.#last = line;
       place.log(line);
@@ -58,9 +58,9 @@ export class GameStarter {
     return address;
   }
 
-  #ending(player: number, code: number | null, output: string): string {
-    const said = output.split(/\r?\n/).filter((line) => line !== '').slice(-5).join(' | ');
-    return `Player ${player} ended with ${code ?? 'force'}${code === 0 || said === '' ? '' : `: ${said}`}`;
+  #ending(player: number, code: number | null, output: string, watched: boolean): string {
+    const said = output.split(/\r?\n/).filter((line) => line !== '').slice(code === 0 ? -1 : -5).join(' | ');
+    return `Player ${player} ended with ${code ?? 'force'}${(code === 0 && !watched) || said === '' ? '' : `: ${said}`}`;
   }
 
   async stop(): Promise<void> {

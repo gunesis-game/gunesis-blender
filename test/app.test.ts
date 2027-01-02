@@ -305,8 +305,8 @@ test('the manager for tests is ended once after they have passed', async (t) => 
 });
 
 /** The beginning of a file as the add-on writes it. */
-const glb = (kind: string): string => {
-  const text = JSON.stringify({ asset: {}, extras: { gunesis: { kind } } }), start = Buffer.alloc(20);
+const glb = (kind: string, ...steps: number[]): string => {
+  const text = JSON.stringify({ asset: {}, extras: { gunesis: { kind, objects: steps.map((step) => ({ settings: { step } })) } } }), start = Buffer.alloc(20);
   start.write('glTF', 'latin1');
   start.writeUInt32LE(text.length, 12);
   return start.toString('latin1') + text;
@@ -329,10 +329,12 @@ test('what was exported is found with its kind, and the sample comes from the re
   assert.deepEqual(await found(), [...own, ['samples/level.glb', 'level', true]]);
   await write(dir, { 'files/new.glb': glb('effect') });
   assert.deepEqual((await found())[0], ['new.glb', 'effect', false]);
+  await write(dir, { 'files/new.glb': glb('level', 0, 10), 'files/other.glb': glb('level', 0) });
+  assert.deepEqual((await files.list(place)).filter(({ steps }) => steps).map(({ path }) => path), ['new.glb'], 'only this one can be played without anybody');
 });
 
 test('a folder with levels and a start menu is a game', async () => {
-  const file = (path: string, kind: string, opens = '') => ({ path, place: join('C:/made', path), exported: new Date(0), kind, opens });
+  const file = (path: string, kind: string, opens = '') => ({ path, steps: false, place: join('C:/made', path), exported: new Date(0), kind, opens });
   const level = file('one/level.glb', 'level'), start = file('one/start.glb', 'menu', 'start');
   const names = (...files: ReturnType<typeof file>[]) => new GameFolders().list(files).map(({ path, remarks }) => [path, remarks]);
   assert.deepEqual(names(level, start, file('two/start.glb', 'menu', 'start'), file('three/level.glb', 'level')), [['one', []]]);
@@ -347,7 +349,7 @@ test('up to four games run at once, each with a place of their own', async (t) =
     command: async (...words: unknown[]) => (asked.push(words), answer),
     start: (program: string, options: readonly string[], settings: { window: boolean; environment: Record<string, string> }) => {
       assert.ok(settings.window);
-      const { promise, resolve } = Promise.withResolvers<unknown>(), end = () => resolve({ code: 0, output: '' });
+      const { promise, resolve } = Promise.withResolvers<unknown>(), end = () => resolve({ code: 0, output: 'much\nthe end\n' });
       started.push({ program, options, own: settings.environment.APPDATA!, end });
       return { since: new Date(), ended: promise, finish: async () => end() };
     },
@@ -371,4 +373,8 @@ test('up to four games run at once, each with a place of their own', async (t) =
   await games.stop();
   await until(() => !games.open, () => games.lines());
   assert.match(games.lines().join(), /^Player \d ended with 0$/);
+  await games.start(place, ['--plays-itself=b'], true, true);
+  await games.stop();
+  await until(() => !games.open, () => games.lines());
+  assert.deepEqual(games.lines(), ['Player 1 ended with 0: the end']);
 });
