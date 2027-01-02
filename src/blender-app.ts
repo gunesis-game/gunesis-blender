@@ -29,7 +29,7 @@ export class BlenderApp implements ProjectApp {
   /** Godot writes into the first one while a game runs, and Python into the second one. */
   readonly ignores = ['.godot', '__pycache__'];
   /** Everything else is what people make in Blender. It is no reason to build anything. */
-  readonly builds = ['modules/', 'game/', 'samples/'];
+  readonly builds = ['modules/', 'tests/', 'game/', 'samples/'];
   readonly #tree = new FileTree();
   readonly #sources = new SourceFolders(this.#tree);
   readonly #addOn = new BlenderBuilder(this.#sources, new CppCompiler(this.#tree), 'add-on', 'gunesis/rules.dll', 'rule_tests.exe');
