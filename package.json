@@ -1,6 +1,6 @@
 {
   "name": "@gunesis-game/gunesis-blender",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "scripts": {
     "test": "node --test test/*.test.ts",
     "try": "node node_modules/.pnpm-config/@gunesis-game/pnpm-plugin-gunesis-infra/cf-infra-app/pnpmfile.mjs"

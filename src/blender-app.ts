@@ -48,6 +48,8 @@ export class BlenderApp implements ProjectApp {
   readonly #game = new GameStarter('godot.exe', 'gunesis-shard-manager', this.#certificate);
   /** So many files have a button. Blender itself can open all. */
   readonly #shown = 12;
+  /** Whether the manager for tests was started and not ended yet. */
+  #testing = false;
 
   async build(place: BuildPlace): Promise<void> {
     const folders = [place.files, place.release('gunesis-core'), join(place.release('gunesis-godot'), 'code')];
@@ -69,11 +71,14 @@ export class BlenderApp implements ProjectApp {
   async prepareTests(place: AppPlace): Promise<Readonly<Record<string, string>>> {
     const input = { tests: true };
     await place.command('gunesis-shard-manager', 'stop', input);
+    this.#testing = true;
     const { address } = await place.command('gunesis-shard-manager', 'manager', input) as { address: string };
     return { manager: address };
   }
 
   async released(place: AppPlace): Promise<void> {
+    // First, and never later again: by then it can be the manager for the tests of the next candidate.
+    await this.#endTests(place);
     if (!this.#session.ready) await this.#session.begin(place);
     await this.#session.use(join(await place.joined('@gunesis-game/blender'), 'blender.exe'), join((await place.release())!, 'add-on'));
   }
@@ -116,6 +121,20 @@ export class BlenderApp implements ProjectApp {
       },
       { title: 'Games', lines: this.#game.lines(), buttons: this.#game.open ? [{ label: 'Stop all', command: 'stop' }] : [] },
     ];
+  }
+
+  /**
+   * A level that nobody has finished waits half an hour for its players, and so would the manager for tests.
+   * `gunesis-shard-manager` cannot be updated as long as it runs.
+   */
+  async #endTests(place: AppPlace): Promise<void> {
+    if (!this.#testing) return;
+    this.#testing = false;
+    try {
+      await place.command('gunesis-shard-manager', 'stop', { tests: true });
+    } catch (error) {
+      place.log(`The manager for tests ends by itself later: ${(error as Error).message}`);
+    }
   }
 
   async #blender(place: AppPlace): Promise<readonly PagePart[]> {

@@ -14,6 +14,7 @@ import { JsonFile } from '../config/gunesis/json-file.ts';
 import { PackageFolders } from '../config/gunesis/package-folders.ts';
 import { ProgramStarter } from '../config/gunesis/program-starter.ts';
 import { startTestRoot } from '../node_modules/.pnpm-config/@gunesis-game/pnpm-plugin-gunesis-infra/pnpmfile.mjs';
+import { BlenderApp } from '../src/blender-app.ts';
 import { BlendFiles } from '../src/blend-files.ts';
 import { BlenderSession } from '../src/blender-session.ts';
 import { ExportedFiles } from '../src/exported-files.ts';
@@ -275,6 +276,31 @@ for name in ("One", "Two", "Wrong"):
   assert.equal(await readFile(join(dir, 'made/below/Two.glb'), 'utf8'), 'Two');
   await exporter.build(place, join(dir, 'add-on'), join(dir, 'files/none'), join(dir, 'none'));
   assert.ok(!existsSync(join(dir, 'none')), 'without a sample there is nothing to do');
+});
+
+test('the manager for tests is ended once after they have passed', async (t) => {
+  const dir = await folder(t), asked: string[] = [], log: string[] = [], app = new BlenderApp();
+  let closed = false;
+  await write(dir, { 'release/add-on/helper/__init__.py': 'one' });
+  const place = {
+    files: join(dir, 'files'), workspace: join(dir, 'kept'), release: async () => join(dir, 'release'), joined: async () => dir, log: (text: string) => log.push(text),
+    command: async (to: string, name: string, input: unknown) => {
+      if (closed) throw new Error('it is closed');
+      asked.push(`${to} ${name} ${JSON.stringify(input)}`);
+      return { address: '127.0.0.1:2' };
+    },
+  } as unknown as AppPlace;
+  const stop = 'gunesis-shard-manager stop {"tests":true}', start = 'gunesis-shard-manager manager {"tests":true}';
+  await app.released(place);
+  assert.deepEqual(asked, [], 'there is none when the app starts');
+  assert.deepEqual(await app.prepareTests(place), { manager: '127.0.0.1:2' });
+  await app.released(place);
+  await app.released(place);
+  assert.deepEqual(asked, [stop, start, stop]);
+  await app.prepareTests(place);
+  closed = true;
+  await app.released(place);
+  assert.match(log.join(), /ends by itself later: it is closed/, 'the release can be used all the same');
 });
 
 /** The beginning of a file as the add-on writes it. */
